@@ -45,6 +45,15 @@ npm run playground   # http://localhost:5190
 
 The playground lives in `playground/`; it is dev-only and never part of `dist/`. It shows every component with its states, a light/dark switch and the stored value under each field.
 
+## Tests
+
+```bash
+npm test             # Vitest + Testing Library (jsdom), one run
+npm run test:watch
+```
+
+Tests sit next to their code (`*.test.ts(x)`) and are never part of `dist/`.
+
 ## Develop
 
 ```bash

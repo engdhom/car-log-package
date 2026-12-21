@@ -7,12 +7,15 @@ import styles from './PasswordField.module.css';
 
 export interface PasswordFieldProps extends Omit<InputHTMLAttributes<HTMLInputElement>, 'size' | 'type'> {
   label: string;
-  /** Fixed hint, e.g. «8 أحرف على الأقل، فيها حرف ورقم». */
+  /** Fixed hint, e.g. «من 8 إلى 128 حرفًا، فيها حرف ورقم» (FR-1, D-39). */
   help?: ReactNode;
   error?: ReactNode;
 }
 
-/** Password field with an eye button on the end side. Never changes a character the user types (D-32). */
+/**
+ * Password field with an eye button on the end side. Never changes a character the user types (D-32).
+ * Left to right by default, so a shown password reads in the order it was typed.
+ */
 export function PasswordField({ label, help, error, id, disabled, className, autoComplete = 'current-password', ...rest }: PasswordFieldProps) {
   const generatedId = useId();
   const controlId = id ?? generatedId;
@@ -24,6 +27,7 @@ export function PasswordField({ label, help, error, id, disabled, className, aut
           id={controlId}
           className={frameStyles.input}
           type={visible ? 'text' : 'password'}
+          dir="ltr"
           disabled={disabled}
           autoComplete={autoComplete}
           autoCapitalize="none"

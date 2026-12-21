@@ -21,17 +21,29 @@ export interface OtpInputProps {
   disabled?: boolean;
   /**
    * Called when the user asks for a new code. May return a promise: the link shows the spinner until it settles.
-   * The countdown does not restart by itself; it follows `resendAvailableInSeconds` from the server's answer.
+   * When it resolves, the countdown restarts from `resendAvailableInSeconds`. When it rejects, the component
+   * catches the error and does not restart the countdown: the app shows the server's message and may pass a
+   * new `resendAvailableInSeconds` (e.g. from a 429 answer).
    */
   onResend: () => Promise<void> | void;
   /**
    * Seconds until a new code may be sent, as the server says (e.g. 120). The countdown restarts whenever this
-   * value changes, and after each resend with the latest value (even when the server returns the same number).
+   * value changes, and after each successful resend with the latest value (even when the server returns the same number).
    */
   resendAvailableInSeconds: number;
   /** Resend not allowed now, e.g. the hourly limit; the app explains why in a banner. */
   resendDisabled?: boolean;
   autoFocus?: boolean;
+}
+
+/**
+ * Digits of a pasted text that make the code. A run of exactly 8 digits wins, so pasting the e-mail line
+ * «صالح 10 دقائق، رمزك 48213907» gives 48213907; otherwise all digits in order, so «1234 5678» still works.
+ */
+export function codeFromPastedText(text: string): string {
+  const western = toWesternDigits(text);
+  const exactRun = western.match(new RegExp(`(?<!\\d)\\d{${LENGTH}}(?!\\d)`));
+  return exactRun ? exactRun[0] : western.replace(/\D/g, '');
 }
 
 const formatCountdown = (seconds: number) => `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`;
@@ -103,18 +115,24 @@ export function OtpInput({
 
   function handlePaste(event: ClipboardEvent<HTMLInputElement>) {
     event.preventDefault();
-    const pasted = toWesternDigits(event.clipboardData.getData('text')).replace(/\D/g, '');
+    const pasted = codeFromPastedText(event.clipboardData.getData('text'));
     if (pasted) update(pasted, pasted.length);
   }
 
   async function handleResend() {
     setResending(true);
+    let sent = false;
     try {
       await onResend();
+      sent = true;
+    } catch {
+      // The app reports the failure; the countdown waits for the server's value instead of restarting.
     } finally {
       setResending(false);
-      setResendRound((round) => round + 1);
     }
+    if (sent) setResendRound((round) => round + 1);
+    // The resend button is replaced or disabled, so keep keyboard users in the code: first empty box.
+    boxes.current[Math.min(latestValue.current.length, LENGTH - 1)]?.focus();
   }
 
   const box = (index: number) => (
@@ -145,7 +163,7 @@ export function OtpInput({
         <div className={styles.group}>{[4, 5, 6, 7].map(box)}</div>
       </div>
       {error && (
-        <p id={`${groupId}-error`} className={styles.error}>
+        <p id={`${groupId}-error`} className={styles.error} role="alert">
           <Icon icon={CircleAlert} size="sm" />
           <span>{error}</span>
         </p>

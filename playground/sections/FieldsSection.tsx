@@ -24,7 +24,7 @@ export function FieldsSection() {
         <TextField label="المبلغ" defaultValue="350" unit="ر.س" disabled />
       </Example>
       <Example name="PasswordField: لا يغيّر أي حرف">
-        <PasswordField label="كلمة المرور" help="8 أحرف على الأقل، فيها حرف ورقم" autoComplete="new-password" value={password} onChange={(event) => setPassword(event.target.value)} />
+        <PasswordField label="كلمة المرور" help="من 8 إلى 128 حرفًا، فيها حرف ورقم" autoComplete="new-password" value={password} onChange={(event) => setPassword(event.target.value)} />
         <Value>{JSON.stringify(password)}</Value>
       </Example>
       <Example name="NumberField: فواصل الآلاف">

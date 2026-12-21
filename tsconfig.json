@@ -12,5 +12,5 @@
     "isolatedModules": true,
     "types": ["vite/client"]
   },
-  "include": ["src", "playground", "vite.config.ts", "vite.playground.config.ts"]
+  "include": ["src", "playground", "vite.config.ts", "vite.playground.config.ts", "vitest.config.ts"]
 }
