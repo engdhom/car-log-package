@@ -24,8 +24,8 @@ function flatten(object, prefix) {
 
 // Component values that point at a radius or shadow name ("md") become references to those variables.
 // They are written in both theme blocks so var() resolves against the theme of the element that sets data-theme.
-function componentVariables(componentName, values, mode) {
-  const prefix = `--${toKebab(componentName)}`;
+// Nested groups (e.g. plateInput.cell) recurse; lists, letter maps and descriptive strings are left to the components.
+function componentVariables(componentName, values, mode, prefix = `--${toKebab(componentName)}`) {
   const pairs = [];
   for (const [key, value] of Object.entries(values)) {
     if (key === 'light' || key === 'dark') {
@@ -33,10 +33,14 @@ function componentVariables(componentName, values, mode) {
       continue;
     }
     const name = `${prefix}-${toKebab(key)}`;
-    if (key.endsWith('Ms')) pairs.push([name.replace(/-ms$/, ''), `${value}ms`]);
-    else if (key.toLowerCase().endsWith('radius')) pairs.push([name, `var(--radius-${value})`]);
+    if (Array.isArray(value) || key === 'letters') continue;
+    if (typeof value === 'object') pairs.push(...componentVariables(componentName, value, mode, name));
+    else if (key.endsWith('Ms')) pairs.push([name.replace(/-ms$/, ''), `${value}ms`]);
+    else if (key.endsWith('Px')) pairs.push([name.replace(/-px$/, '-distance'), pixels(value)]);
+    else if (key.toLowerCase().endsWith('radius') && typeof value === 'string') pairs.push([name, `var(--radius-${value})`]);
     else if (key === 'shadow') pairs.push([name, `var(--shadow-${value})`]);
-    else if (typeof value === 'number') pairs.push([name, pixels(value)]);
+    else if (typeof value === 'string' && /^#|^rgba?\(/.test(value)) pairs.push([name, value]);
+    else if (typeof value === 'number') pairs.push([name, /opacity|degrees|max(letters|digits|lines)|fromOptions/i.test(key) ? value : pixels(value)]);
   }
   return pairs;
 }

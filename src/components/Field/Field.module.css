@@ -1,0 +1,95 @@
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  min-inline-size: 0;
+}
+
+.label {
+  font-size: var(--font-size-label);
+  line-height: var(--line-height-label);
+  font-weight: var(--font-weight-label);
+  color: var(--color-text-primary);
+}
+
+.help,
+.error {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-1);
+  margin: 0;
+  font-size: var(--font-size-caption);
+  line-height: var(--line-height-caption);
+}
+
+.help { color: var(--color-text-secondary); }
+
+.error { color: var(--color-status-danger-text); }
+.error svg { margin-block-start: 1px; color: var(--color-status-danger-icon); }
+
+/* The boxed frame used by TextField, NumberField, Dropdown and DateField triggers.
+   Focus shows a 2 px amber border (1 px border + 1 px inset shadow, so nothing shifts). */
+.frame {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-block-size: var(--control-md);
+  padding-inline: var(--space-3);
+  border: 1px solid var(--color-border-default);
+  border-radius: var(--radius-md);
+  background-color: var(--color-background-surface);
+  color: var(--color-text-primary);
+  transition: border-color var(--duration-fast) var(--easing-standard),
+    box-shadow var(--duration-fast) var(--easing-standard);
+}
+
+.frame:hover:not(.disabled) { border-color: var(--color-border-strong); }
+
+.frame:focus-within,
+.frame.open {
+  border-color: var(--color-border-focus);
+  box-shadow: inset 0 0 0 1px var(--color-border-focus);
+}
+
+/* The frame shows focus itself, so its inner control needs no outline. */
+.frame :focus-visible { outline: none; }
+
+.invalid,
+.invalid:hover:not(.disabled) {
+  border-color: var(--color-status-danger-icon);
+}
+.invalid:focus-within,
+.invalid.open {
+  border-color: var(--color-status-danger-icon);
+  box-shadow: inset 0 0 0 1px var(--color-status-danger-icon);
+}
+
+.disabled {
+  background-color: var(--color-action-disabled-background);
+  border-color: var(--color-action-disabled-background);
+  color: var(--color-action-disabled-text);
+  cursor: not-allowed;
+}
+
+/* Bare input inside the frame. */
+.input {
+  flex: 1;
+  min-inline-size: 0;
+  block-size: var(--control-md);
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font-family: inherit;
+  font-size: var(--font-size-body-lg);
+  line-height: var(--line-height-body-lg);
+}
+.input::placeholder { color: var(--color-text-tertiary); }
+.input:disabled { cursor: not-allowed; }
+
+/* Unit or prefix on the end side: «كم», «ر.س». */
+.unit {
+  flex-shrink: 0;
+  font-size: var(--font-size-body);
+  color: var(--color-text-secondary);
+}

@@ -1,0 +1,5 @@
+/* LTR digits, but aligned to the start side of the RTL field. */
+.number {
+  text-align: end;
+  font-variant-numeric: tabular-nums;
+}

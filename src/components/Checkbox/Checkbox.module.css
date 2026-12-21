@@ -1,0 +1,64 @@
+/* Shared look for Checkbox and Radio: a row at least 44 high, the label is part of the target. */
+.option {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-block-size: var(--touch-target);
+  font-size: var(--font-size-body);
+  line-height: var(--line-height-body);
+  color: var(--color-text-primary);
+  cursor: pointer;
+}
+
+.input {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  opacity: 0;
+  margin: 0;
+}
+
+.box {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  inline-size: 20px;
+  block-size: 20px;
+  border: 1.5px solid var(--color-border-strong);
+  border-radius: var(--radius-xs);
+  background-color: var(--color-background-surface);
+  transition: background-color var(--duration-fast) var(--easing-standard),
+    border-color var(--duration-fast) var(--easing-standard);
+}
+
+.option:hover .input:not(:disabled) + .box { border-color: var(--color-action-primary-background); }
+
+.check {
+  inline-size: 16px;
+  block-size: 16px;
+  fill: none;
+  stroke: var(--color-action-primary-text);
+  stroke-width: 2.25;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  opacity: 0;
+}
+
+.input:checked + .box {
+  background-color: var(--color-action-primary-background);
+  border-color: var(--color-action-primary-background);
+}
+.input:checked + .box .check { opacity: 1; }
+
+.input:focus-visible + .box {
+  outline: var(--focus-ring-width) solid var(--color-border-focus);
+  outline-offset: var(--focus-ring-offset);
+}
+
+.disabled { color: var(--color-text-disabled); cursor: not-allowed; }
+.input:disabled + .box {
+  background-color: var(--color-action-disabled-background);
+  border-color: var(--color-action-disabled-background);
+}
+.input:disabled + .box .check { stroke: var(--color-action-disabled-text); }

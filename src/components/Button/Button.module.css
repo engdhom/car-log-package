@@ -1,0 +1,86 @@
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  min-inline-size: var(--touch-target);
+  border: 1px solid transparent;
+  border-radius: var(--radius-md);
+  font-family: inherit;
+  font-size: var(--font-size-label);
+  line-height: var(--line-height-label);
+  font-weight: var(--font-weight-label);
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color var(--duration-fast) var(--easing-standard),
+    border-color var(--duration-fast) var(--easing-standard);
+}
+
+.sm { block-size: var(--control-sm); padding-inline: var(--space-3); }
+.md { block-size: var(--control-md); padding-inline: var(--space-4); }
+.lg { block-size: var(--control-lg); padding-inline: var(--space-5); }
+
+/* sm is 36 high; keep a 44 target with an invisible hit area. */
+.sm { position: relative; }
+.sm::after {
+  content: '';
+  position: absolute;
+  inset-block: calc((var(--touch-target) - var(--control-sm)) / -2);
+  inset-inline: 0;
+}
+
+.fullWidth { inline-size: 100%; }
+
+.primary {
+  background-color: var(--color-action-primary-background);
+  color: var(--color-action-primary-text);
+}
+/* Dark mode: the primary button is amber, so the spinner pin turns navy. */
+[data-theme='dark'] .primary {
+  --spinner-pin: var(--spinner-pin-color-on-amber);
+}
+.primary:hover:not(:disabled),
+.primary:active:not(:disabled) {
+  background-color: var(--color-action-primary-background-pressed);
+}
+
+.secondary {
+  background-color: var(--color-action-secondary-background);
+  border-color: var(--color-action-secondary-border);
+  color: var(--color-action-secondary-text);
+}
+.secondary:hover:not(:disabled),
+.secondary:active:not(:disabled) {
+  background-color: var(--color-action-secondary-background-pressed);
+}
+
+.tertiary {
+  background-color: var(--color-action-tertiary-background);
+  color: var(--color-action-tertiary-text);
+}
+.tertiary:hover:not(:disabled),
+.tertiary:active:not(:disabled) {
+  background-color: var(--color-action-tertiary-background-pressed);
+}
+
+.danger {
+  background-color: var(--color-action-danger-background);
+  color: var(--color-action-danger-text);
+}
+.danger:hover:not(:disabled),
+.danger:active:not(:disabled) {
+  background-color: var(--color-action-danger-background-pressed);
+}
+
+/* Disabled: disabled colours, no border, no shadow. A loading button keeps its variant colours. */
+.button:disabled {
+  cursor: not-allowed;
+}
+.button:disabled:not([aria-busy='true']) {
+  background-color: var(--color-action-disabled-background);
+  border-color: transparent;
+  color: var(--color-action-disabled-text);
+}
+.button[aria-busy='true'] {
+  cursor: progress;
+}

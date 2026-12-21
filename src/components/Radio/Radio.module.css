@@ -1,0 +1,42 @@
+.option {
+  composes: option from '../Checkbox/Checkbox.module.css';
+}
+
+.input {
+  composes: input from '../Checkbox/Checkbox.module.css';
+}
+
+.disabled {
+  composes: disabled from '../Checkbox/Checkbox.module.css';
+}
+
+.circle {
+  flex-shrink: 0;
+  inline-size: 20px;
+  block-size: 20px;
+  border: 1.5px solid var(--color-border-strong);
+  border-radius: var(--radius-full);
+  background-color: var(--color-background-surface);
+  transition: border-color var(--duration-fast) var(--easing-standard),
+    border-width var(--duration-fast) var(--easing-standard);
+}
+
+.option:hover .input:not(:disabled) + .circle { border-color: var(--color-action-primary-background); }
+
+/* Checked: a thick ring in the primary colour leaves a dot of surface colour in the middle. */
+.input:checked + .circle {
+  border: 6px solid var(--color-action-primary-background);
+}
+
+.input:focus-visible + .circle {
+  outline: var(--focus-ring-width) solid var(--color-border-focus);
+  outline-offset: var(--focus-ring-offset);
+}
+
+.input:disabled + .circle {
+  border-color: var(--color-action-disabled-background);
+  background-color: var(--color-action-disabled-background);
+}
+.input:disabled:checked + .circle {
+  border-color: var(--color-action-disabled-text);
+}

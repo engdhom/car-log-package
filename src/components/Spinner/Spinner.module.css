@@ -1,0 +1,33 @@
+.spinner {
+  display: block;
+  flex-shrink: 0;
+  overflow: visible;
+  animation: spin var(--spinner-turn) linear infinite;
+}
+
+.sm { inline-size: var(--icon-sm); block-size: var(--icon-sm); }
+.md { inline-size: var(--icon-md); block-size: var(--icon-md); }
+.lg { inline-size: var(--icon-lg); block-size: var(--icon-lg); }
+.xl { inline-size: var(--icon-xl); block-size: var(--icon-xl); }
+
+.ring,
+.arc {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: var(--spinner-stroke);
+  stroke-linecap: round;
+}
+
+.ring {
+  stroke-opacity: var(--spinner-ring-opacity);
+  stroke-dasharray: 2.4 3.2;
+}
+
+.pin {
+  /* A parent on an amber background sets --spinner-pin to the on-amber colour. */
+  fill: var(--spinner-pin, var(--spinner-pin-color));
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
