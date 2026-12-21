@@ -204,4 +204,12 @@ describe('OtpInput', () => {
     await userEvent.keyboard('9');
     expect(storedCode()).toBe('19111111');
   });
+
+  it('typing into a middle box of a full code replaces only that digit and moves on', async () => {
+    render(<OtpHarness initialValue="12345678" />);
+    await userEvent.click(box(5));
+    await userEvent.keyboard('٩');
+    expect(storedCode()).toBe('12349678');
+    expect(box(6)).toHaveFocus();
+  });
 });
