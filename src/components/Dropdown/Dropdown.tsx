@@ -8,7 +8,7 @@ import { Field, frameStyles, helpId } from '../Field';
 import { Icon } from '../Icon';
 import { Spinner } from '../Spinner';
 import { classNames } from '../../utils/classNames';
-import { findMatch } from '../../utils/searchText';
+import { findMatch, matchRank } from '../../utils/searchText';
 import styles from './Dropdown.module.css';
 
 export interface DropdownOption {
@@ -36,8 +36,22 @@ export interface DropdownOption {
 /** Left to right for codes and Latin text, right to left for Arabic, so «+966» never shows as «966+». */
 const textDirection = (text: string) => (/\p{Script=Arabic}/u.test(text) ? 'rtl' : 'ltr');
 
-const matchesSearch = (option: DropdownOption, query: string) =>
-  [option.label, ...(option.searchKeys ?? [])].some((text) => findMatch(text, query) >= 0);
+/** Best rank over the title and the search keys (0 exact, 1 starts with, 2 contains), or null when nothing matches. */
+function optionRank(option: DropdownOption, query: string): number | null {
+  const ranks = [option.label, ...(option.searchKeys ?? [])]
+    .map((text) => matchRank(text, query))
+    .filter((rank): rank is 0 | 1 | 2 => rank !== null);
+  return ranks.length ? Math.min(...ranks) : null;
+}
+
+/** Matching options, exact matches first, then those that start with the query, then the rest; ties keep the given order. */
+function searchOptions(options: DropdownOption[], query: string): DropdownOption[] {
+  return options
+    .map((option, index) => ({ option, index, rank: optionRank(option, query) }))
+    .filter((entry): entry is { option: DropdownOption; index: number; rank: number } => entry.rank !== null)
+    .sort((first, second) => first.rank - second.rank || first.index - second.index)
+    .map((entry) => entry.option);
+}
 
 interface DropdownBaseProps {
   label: string;
@@ -108,7 +122,7 @@ export function Dropdown(props: DropdownProps) {
   const hasSearch = options.length >= 8;
 
   const visibleOptions = useMemo(
-    () => (hasSearch && query ? options.filter((option) => matchesSearch(option, query)) : options),
+    () => (hasSearch && query ? searchOptions(options, query) : options),
     [options, query, hasSearch],
   );
   const showCreate = Boolean(create) && !loading;
@@ -359,7 +373,8 @@ export function Dropdown(props: DropdownProps) {
                           aria-selected={selected}
                           className={classNames(
                             styles.option,
-                            option.dividerBefore && styles.dividerBefore,
+                            // Results are reordered while searching, so the pinned divider only shows on the full list.
+                            option.dividerBefore && !(hasSearch && query) && styles.dividerBefore,
                             highlighted === option.value && styles.highlighted,
                             selected && styles.selected,
                           )}

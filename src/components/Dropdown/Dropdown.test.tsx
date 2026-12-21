@@ -78,4 +78,28 @@ describe('Dropdown country code additions', () => {
     expect(trigger()).toHaveAccessibleName('الدولة');
     expect(trigger()).toHaveTextContent('السعودية');
   });
+
+  it('orders results: exact match, then starts with, then contains, in searchKeys too (QA)', async () => {
+    const codes: DropdownOption[] = [
+      ['cz', 'التشيك', '420'], ['gm', 'غامبيا', '220'], ['eg', 'مصر', '20'], ['xx', 'دولة تجريبية', '2050'],
+      ['sa', 'السعودية', '966'], ['ae', 'الإمارات', '971'], ['jo', 'الأردن', '962'], ['bh', 'البحرين', '973'],
+    ].map(([value, label, code]) => ({ value, label, endText: `+${code}`, searchKeys: [code, `+${code}`] }));
+    render(<Dropdown label="رمز الدولة" options={codes} value={null} onChange={() => {}} emptyText="-" />);
+    await userEvent.click(trigger());
+    await userEvent.type(screen.getByLabelText('ابحث في رمز الدولة'), '20');
+    expect(screen.getAllByRole('option').map((option) => option.textContent)).toEqual([
+      'مصر+20', 'دولة تجريبية+2050', 'التشيك+420', 'غامبيا+220',
+    ]);
+  });
+
+  it('orders title matches the same way and hides the pinned divider while searching', async () => {
+    const makes: DropdownOption[] = ['كيا موتورز', 'مازدا كيا', 'كيا', 'تويوتا', 'نيسان', 'هوندا', 'فورد', 'لكزس']
+      .map((label, index) => ({ value: String(index), label, dividerBefore: index === 1 }));
+    render(<Dropdown label="الصانع" options={makes} value={null} onChange={() => {}} emptyText="-" />);
+    await userEvent.click(trigger());
+    await userEvent.type(screen.getByLabelText('ابحث في الصانع'), 'كيا');
+    const options = screen.getAllByRole('option');
+    expect(options.map((option) => option.textContent)).toEqual(['كيا', 'كيا موتورز', 'مازدا كيا']);
+    expect(options.some((option) => /dividerBefore/.test(option.className))).toBe(false);
+  });
 });
