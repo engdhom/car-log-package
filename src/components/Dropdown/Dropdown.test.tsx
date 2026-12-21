@@ -102,4 +102,24 @@ describe('Dropdown country code additions', () => {
     expect(options.map((option) => option.textContent)).toEqual(['كيا', 'كيا موتورز', 'مازدا كيا']);
     expect(options.some((option) => /dividerBefore/.test(option.className))).toBe(false);
   });
+
+  it('highlights the first visible option when it matched by searchKeys, so Enter picks it (D-75)', async () => {
+    const makes: DropdownOption[] = ['تويوتا', 'نيسان', 'هوندا', 'فورد', 'لكزس', 'كيا', 'مازدا', 'هيونداي']
+      .map((label, index) => ({ value: String(index), label, searchKeys: [['Toyota', 'Nissan', 'Honda', 'Ford', 'Lexus', 'Kia', 'Mazda', 'Hyundai'][index]] }));
+    function MakeField() {
+      const [make, setMake] = useState<string | null>(null);
+      return (
+        <Dropdown label="الصانع" options={makes} value={make} onChange={setMake} emptyText="-"
+          create={{ label: 'أخرى: اكتب اسم الصانع', labelForText: (text) => `أخرى: ${text}`, onCreate: () => {} }} />
+      );
+    }
+    render(<MakeField />);
+    await userEvent.click(trigger());
+    const search = screen.getByLabelText('ابحث في الصانع');
+    await userEvent.type(search, 'toyota');
+    const toyota = screen.getByRole('option', { name: /تويوتا/ });
+    expect(search).toHaveAttribute('aria-activedescendant', toyota.id);
+    await userEvent.keyboard('{Enter}');
+    expect(trigger()).toHaveTextContent('تويوتا');
+  });
 });

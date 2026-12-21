@@ -246,7 +246,8 @@ export function Dropdown(props: DropdownProps) {
   function handleSearch(text: string) {
     setQuery(text);
     onSearchChange?.(text);
-    const firstMatch = options.find((option) => findMatch(option.label, text) >= 0);
+    // Same match and order as the visible list (title or searchKeys), so Enter picks the first option shown.
+    const firstMatch = text ? searchOptions(options, text)[0] : undefined;
     setHighlighted(firstMatch?.value ?? (create ? CREATE_ITEM : null));
   }
 
