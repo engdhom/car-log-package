@@ -5,13 +5,14 @@
   z-index: var(--z-sticky);
   display: flex;
   align-items: center;
-  gap: var(--space-6);
-  block-size: 64px;
-  padding-inline: var(--space-8);
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-6);
+  min-block-size: 64px;
+  padding: var(--space-2) var(--space-4);
   border-block-end: 1px solid var(--color-border-default);
   background-color: var(--color-background-surface);
 }
-.top nav { display: flex; gap: var(--space-4); flex: 1; }
+.top nav { display: flex; flex-wrap: wrap; gap: var(--space-4); flex: 1; }
 .top a { color: var(--color-text-link); font-weight: var(--font-weight-bold); text-decoration: none; }
 
 .content {

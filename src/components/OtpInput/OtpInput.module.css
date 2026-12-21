@@ -10,23 +10,33 @@
  * space the boxes shrink evenly down to 32 while the gaps and the height stay (7.3).
  */
 .row {
+  --otp-current-gap: var(--otp-gap);
+  --otp-current-group-gap: var(--otp-group-gap);
   display: flex;
-  gap: var(--otp-group-gap);
+  gap: var(--otp-current-group-gap);
   inline-size: 100%;
-  max-inline-size: calc(8 * var(--otp-box-width) + 6 * var(--otp-gap) + var(--otp-group-gap));
+  max-inline-size: var(--otp-row-width);
+}
+
+/* Below 480 (--dialog-compact-breakpoint): gaps 6 / 12, so the smallest row (272) fits from 336 up. */
+@media (max-width: 479.98px) {
+  .row {
+    --otp-current-gap: var(--otp-gap-compact);
+    --otp-current-group-gap: var(--otp-group-gap-compact);
+  }
 }
 
 .group {
   display: flex;
   flex: 1 1 0;
-  gap: var(--otp-gap);
+  gap: var(--otp-current-gap);
 }
 
 /* Width 0 + grow: inputs have a wide intrinsic size that would otherwise stop them shrinking. */
 .box {
   flex: 1 1 0;
   inline-size: 0;
-  min-inline-size: 32px; /* 7.3 smallest box; not in tokens yet */
+  min-inline-size: var(--otp-box-min-width);
   max-inline-size: var(--otp-box-width);
   block-size: var(--otp-box-height);
   padding: 0;

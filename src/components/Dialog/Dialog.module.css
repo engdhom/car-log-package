@@ -1,7 +1,7 @@
 /* Default 400, wide 448 (7.10); on narrow screens min(width, 100vw − 32). */
 .dialog {
   --dialog-width: var(--dialog-max-width);
-  inline-size: min(var(--dialog-width), 100vw - var(--space-8));
+  inline-size: min(var(--dialog-width), 100vw - var(--dialog-viewport-margin));
   max-inline-size: none;
   padding: 0;
   border: 0;
@@ -11,8 +11,9 @@
   box-shadow: var(--dialog-shadow);
 }
 
-/* For an 8-digit OTP row or a large code row (content 400). Not in tokens yet: 448 from DESIGN_SYSTEM v1.6.4. */
-.wide { --dialog-width: 448px; }
+/* For an 8-digit OTP row or a large code row (content 400). */
+.wide { --dialog-width: var(--dialog-wide-max-width); }
+
 
 .dialog[open] { animation: dialogEnter var(--duration-slow) var(--easing-enter); }
 
@@ -48,4 +49,9 @@
 
 @keyframes dialogEnter {
   from { opacity: 0; transform: scale(0.96); }
+}
+
+/* Last in the file so it wins over .panel. Below the compact breakpoint (--dialog-compact-breakpoint, 480; media queries cannot read variables). */
+@media (max-width: 479.98px) {
+  .panel { padding: var(--dialog-padding-compact); }
 }
