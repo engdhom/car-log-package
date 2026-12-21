@@ -1,10 +1,12 @@
 import { useState } from 'react';
-import { Banner, Button, Dialog, useToast } from '../../src';
+import { Banner, Button, Dialog, OtpInput, useToast } from '../../src';
 import { Example, Section } from '../Section';
 
 export function FeedbackSection() {
   const { showToast } = useToast();
   const [dialogOpen, setDialogOpen] = useState(false);
+  const [transferOpen, setTransferOpen] = useState(false);
+  const [transferCode, setTransferCode] = useState('');
   return (
     <Section id="feedback" title="التنبيهات">
       <Example name="Banner: success · warning · danger · info">
@@ -31,6 +33,22 @@ export function FeedbackSection() {
           </>}
         >
           إذا غادرت الآن ستفقد التعديلات التي أجريتها على بياناتك.
+        </Dialog>
+      </Example>
+      <Example name="Dialog wide 448 مع OtpInput بلا إعادة إرسال (FR-14)، وضيّق النافذة لترى الخانات تنكمش">
+        <Button variant="secondary" onClick={() => setTransferOpen(true)}>أدخل رمز النقل</Button>
+        <Dialog
+          open={transferOpen}
+          width="wide"
+          onClose={() => setTransferOpen(false)}
+          title="أدخل رمز النقل"
+          actions={<>
+            <Button onClick={() => setTransferOpen(false)}>تأكيد</Button>
+            <Button variant="secondary" onClick={() => setTransferOpen(false)}>إلغاء</Button>
+          </>}
+        >
+          <p>اكتب الرمز المكوّن من 8 أرقام الذي أعطاك إياه البائع.</p>
+          <OtpInput label="رمز النقل" value={transferCode} onChange={setTransferCode} autoFocus />
         </Dialog>
       </Example>
     </Section>

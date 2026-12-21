@@ -1,4 +1,5 @@
 import { useEffect, useId, useRef, type ReactNode, type RefObject } from 'react';
+import { classNames } from '../../utils/classNames';
 import styles from './Dialog.module.css';
 
 export interface DialogProps {
@@ -14,8 +15,11 @@ export interface DialogProps {
    * Button that takes focus when the dialog opens. By default the first action that is not a danger button
    * («ابقَ هنا», «إلغاء»), so Enter never loses data; with no danger button that is the primary. Pass a ref when the
    * data-losing choice is not a danger button, e.g. focus «راجع القراءة» in the lower odometer dialog.
+   * A field inside the body with autoFocus (OtpInput) takes focus before the safe button.
    */
   initialFocus?: RefObject<HTMLElement | null>;
+  /** `default` 400 · `wide` 448, for an 8-digit OTP row such as the FR-14 transfer code. */
+  width?: 'default' | 'wide';
 }
 
 const DESTRUCTIVE_VARIANTS = ['danger', 'dangerOutline'];
@@ -27,7 +31,7 @@ function safeAction(actions: HTMLElement | null): HTMLElement | null {
 }
 
 /** Modal dialog on the native <dialog>: focus stays inside, Esc closes, the page behind is inert. */
-export function Dialog({ open, onClose, title, children, actions, initialFocus }: DialogProps) {
+export function Dialog({ open, onClose, title, children, actions, initialFocus, width = 'default' }: DialogProps) {
   const dialogRef = useRef<HTMLDialogElement>(null);
   const titleId = useId();
   const bodyId = useId();
@@ -38,7 +42,9 @@ export function Dialog({ open, onClose, title, children, actions, initialFocus }
     if (!dialog) return;
     if (open && !dialog.open) {
       dialog.showModal();
-      (initialFocus?.current ?? safeAction(actionsRef.current))?.focus();
+      // A field marked to take focus (e.g. OtpInput autoFocus) wins over the safe button.
+      const autoFocusField = dialog.querySelector<HTMLElement>('[data-autofocus]');
+      (initialFocus?.current ?? autoFocusField ?? safeAction(actionsRef.current))?.focus();
     }
     if (!open && dialog.open) dialog.close();
     // Focus is set only when the dialog opens; a new initialFocus while open does not move it.
@@ -48,7 +54,7 @@ export function Dialog({ open, onClose, title, children, actions, initialFocus }
   return (
     <dialog
       ref={dialogRef}
-      className={styles.dialog}
+      className={classNames(styles.dialog, width === 'wide' && styles.wide)}
       aria-labelledby={titleId}
       aria-describedby={bodyId}
       onCancel={(event) => {

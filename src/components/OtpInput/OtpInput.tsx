@@ -100,6 +100,23 @@ export function OtpInput({
     update(value.slice(0, start) + typedDigits + value.slice(start + typedDigits.length), start + typedDigits.length);
   }
 
+  // Typed text is handled before the browser changes the box. A controlled input fires no change event when the
+  // new value equals the old one, so typing «1» over a box that holds «1» was lost and later digits shifted left.
+  const insertText = useRef(handleInput);
+  insertText.current = handleInput;
+  useEffect(() => {
+    const listeners = boxes.current.map((element, index) => {
+      const listener = (event: InputEvent) => {
+        if (event.inputType !== 'insertText' || event.data === null) return;
+        event.preventDefault();
+        insertText.current(index, event.data);
+      };
+      element?.addEventListener('beforeinput', listener);
+      return () => element?.removeEventListener('beforeinput', listener);
+    });
+    return () => listeners.forEach((remove) => remove());
+  }, []);
+
   function handleKeyDown(index: number, event: KeyboardEvent<HTMLInputElement>) {
     const value = latestValue.current;
     if (event.key === 'Backspace') {
@@ -148,6 +165,7 @@ export function OtpInput({
       value={digits[index]}
       disabled={disabled}
       autoFocus={autoFocus && index === 0}
+      data-autofocus={autoFocus && index === 0 ? '' : undefined}
       aria-label={`${label}: الخانة ${index + 1} من ${LENGTH}`}
       aria-invalid={error ? true : undefined}
       aria-describedby={error ? `${groupId}-error` : undefined}

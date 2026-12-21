@@ -5,19 +5,29 @@
   gap: var(--space-3);
 }
 
-/* 4 + 4 with a wider gap between the groups. Always LTR. */
+/*
+ * 4 + 4 with a wider gap between the groups. Always LTR. Full row 400 (8 × 42 + 6 × 8 + 16); in a narrower
+ * space the boxes shrink evenly down to 32 while the gaps and the height stay (7.3).
+ */
 .row {
   display: flex;
   gap: var(--otp-group-gap);
+  inline-size: 100%;
+  max-inline-size: calc(8 * var(--otp-box-width) + 6 * var(--otp-gap) + var(--otp-group-gap));
 }
 
 .group {
   display: flex;
+  flex: 1 1 0;
   gap: var(--otp-gap);
 }
 
+/* Width 0 + grow: inputs have a wide intrinsic size that would otherwise stop them shrinking. */
 .box {
-  inline-size: var(--otp-box-width);
+  flex: 1 1 0;
+  inline-size: 0;
+  min-inline-size: 32px; /* 7.3 smallest box; not in tokens yet */
+  max-inline-size: var(--otp-box-width);
   block-size: var(--otp-box-height);
   padding: 0;
   border: 1px solid var(--color-border-default);

@@ -188,4 +188,20 @@ describe('OtpInput', () => {
     await userEvent.paste('٠٠٠٠ ٠٠٠٠');
     expect(screen.getByRole('alert')).toHaveTextContent('الرمز غير صحيح');
   });
+
+  it('typing over a full code from box 1 replaces each box in turn (Client BUG, after a wrong code)', async () => {
+    render(<OtpHarness initialValue="11122272" />);
+    box(1).focus();
+    await userEvent.keyboard('12345678');
+    expect(storedCode()).toBe('12345678');
+  });
+
+  it('typing the same digit a box already holds moves on to the next box', async () => {
+    render(<OtpHarness initialValue="11111111" />);
+    box(1).focus();
+    await userEvent.keyboard('1');
+    expect(box(2)).toHaveFocus();
+    await userEvent.keyboard('9');
+    expect(storedCode()).toBe('19111111');
+  });
 });

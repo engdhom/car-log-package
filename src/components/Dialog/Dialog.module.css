@@ -1,6 +1,8 @@
+/* Default 400, wide 448 (7.10); on narrow screens min(width, 100vw − 32). */
 .dialog {
-  inline-size: calc(100% - var(--space-8));
-  max-inline-size: var(--dialog-max-width);
+  --dialog-width: var(--dialog-max-width);
+  inline-size: min(var(--dialog-width), 100vw - var(--space-8));
+  max-inline-size: none;
   padding: 0;
   border: 0;
   border-radius: var(--dialog-radius);
@@ -8,6 +10,9 @@
   color: var(--color-text-primary);
   box-shadow: var(--dialog-shadow);
 }
+
+/* For an 8-digit OTP row or a large code row (content 400). Not in tokens yet: 448 from DESIGN_SYSTEM v1.6.4. */
+.wide { --dialog-width: 448px; }
 
 .dialog[open] { animation: dialogEnter var(--duration-slow) var(--easing-enter); }
 
