@@ -168,11 +168,13 @@ export function OtpInput({
           <span>{error}</span>
         </p>
       )}
-      {secondsLeft > 0 && !resending && !resendDisabled ? (
-        <p className={styles.countdown} aria-live="off">
-          أعد الإرسال بعد <bdi>{formatCountdown(secondsLeft)}</bdi>
-        </p>
-      ) : (
+      <p className={styles.resendLine}>
+        <span>لم يصلك الرمز؟</span>{' '}
+        {secondsLeft > 0 && !resending && !resendDisabled ? (
+          <span className={styles.countdown} aria-live="off">
+            أعد الإرسال بعد <bdi>{formatCountdown(secondsLeft)}</bdi>
+          </span>
+        ) : (
         <button
           type="button"
           className={styles.resend}
@@ -183,7 +185,8 @@ export function OtpInput({
           {resending && <Spinner size="sm" />}
           أعد الإرسال
         </button>
-      )}
+        )}
+      </p>
     </div>
   );
 }

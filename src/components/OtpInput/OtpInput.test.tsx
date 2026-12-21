@@ -158,6 +158,18 @@ describe('OtpInput', () => {
     await act(async () => { finish(); });
   });
 
+  it('reads «لم يصلك الرمز؟» before the countdown and before the button (ACCOUNT_SCREENS resend.wait / resend.ready)', () => {
+    vi.useFakeTimers();
+    render(<OtpHarness resendAvailableInSeconds={105} />);
+    expect(screen.getByText(/أعد الإرسال بعد/).parentElement).toHaveTextContent('لم يصلك الرمز؟ أعد الإرسال بعد 1:45');
+    act(() => { vi.advanceTimersByTime(105_000); });
+  });
+
+  it('keeps «لم يصلك الرمز؟» beside the resend button', () => {
+    render(<OtpHarness resendAvailableInSeconds={0} />);
+    expect(resendButton().parentElement).toHaveTextContent('لم يصلك الرمز؟ أعد الإرسال');
+  });
+
   it('resendDisabled hides the countdown and disables the button (D-34)', () => {
     render(<OtpHarness resendAvailableInSeconds={90} resendDisabled />);
     expect(screen.queryByText(/أعد الإرسال بعد/)).not.toBeInTheDocument();

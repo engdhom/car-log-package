@@ -23,6 +23,9 @@ export function FieldsSection() {
         <TextField label="رقم الهيكل" defaultValue="JT12" error="أدخل رقم الهيكل كاملًا" />
         <TextField label="المبلغ" defaultValue="350" unit="ر.س" disabled />
       </Example>
+      <Example name="hideLabel: حقلان تحت عنوان واحد «رقم الجوال»">
+        <TextField label="رقم الجوال" hideLabel type="tel" dir="ltr" placeholder="5X XXX XXXX" help="العنوان مخفي على الشاشة، ويقرؤه قارئ الشاشة" />
+      </Example>
       <Example name="PasswordField: لا يغيّر أي حرف">
         <PasswordField label="كلمة المرور" help="من 8 إلى 128 حرفًا، فيها حرف ورقم" autoComplete="new-password" value={password} onChange={(event) => setPassword(event.target.value)} />
         <Value>{JSON.stringify(password)}</Value>

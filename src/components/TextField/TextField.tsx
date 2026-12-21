@@ -6,6 +6,8 @@ import { toWesternDigits } from '../../utils/digits';
 export interface TextFieldProps extends Omit<InputHTMLAttributes<HTMLInputElement>, 'size'> {
   /** Always shown above the field; never rely on a placeholder alone. */
   label: string;
+  /** Hides the label on screen; screen readers still read it. */
+  hideLabel?: boolean;
   help?: ReactNode;
   /** How to fix the value. Turns the field red. */
   error?: ReactNode;
@@ -29,13 +31,13 @@ function convertTypedDigits(event: ChangeEvent<HTMLInputElement>) {
 }
 
 export function TextField({
-  label, help, error, unit, id, disabled, className, convertDigits = true, onChange, ...rest
+  label, hideLabel, help, error, unit, id, disabled, className, convertDigits = true, onChange, ...rest
 }: TextFieldProps) {
   const generatedId = useId();
   const controlId = id ?? generatedId;
   const hasMessage = Boolean(error ?? help);
   return (
-    <Field controlId={controlId} label={label} help={help} error={error}>
+    <Field controlId={controlId} label={label} hideLabel={hideLabel} help={help} error={error}>
       <div className={classNames(frameStyles.frame, Boolean(error) && frameStyles.invalid, disabled && frameStyles.disabled, className)}>
         <input
           id={controlId}

@@ -13,20 +13,23 @@ export interface FieldProps {
   error?: ReactNode;
   /** Renders the label as plain text when the control labels itself (e.g. a button-role trigger). */
   labelAsText?: boolean;
+  /** Hides the label on screen but keeps it for screen readers, e.g. two controls under one «رقم الجوال» heading. */
+  hideLabel?: boolean;
   children: ReactNode;
 }
 
 export const helpId = (controlId: string) => `${controlId}-help`;
 
 /** Label above, control, then help or error below. Shared by every text-like control. */
-export function Field({ controlId, label, help, error, labelAsText = false, children }: FieldProps) {
+export function Field({ controlId, label, help, error, labelAsText = false, hideLabel = false, children }: FieldProps) {
   const message = error ?? help;
+  const labelClass = hideLabel ? styles.visuallyHidden : styles.label;
   return (
     <div className={styles.field}>
       {labelAsText ? (
-        <span id={`${controlId}-label`} className={styles.label}>{label}</span>
+        <span id={`${controlId}-label`} className={labelClass}>{label}</span>
       ) : (
-        <label htmlFor={controlId} className={styles.label}>{label}</label>
+        <label htmlFor={controlId} className={labelClass}>{label}</label>
       )}
       {children}
       {message && (

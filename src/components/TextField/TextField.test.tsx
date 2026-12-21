@@ -43,4 +43,10 @@ describe('TextField', () => {
     expect(textInput()).toHaveAttribute('aria-invalid', 'true');
     expect(textInput()).toHaveAccessibleDescription(/أدخل بريدًا صحيحًا/);
   });
+
+  it('hideLabel hides the label on screen but keeps the accessible name', () => {
+    render(<TextField label="الرقم" hideLabel />);
+    expect(screen.getByRole('textbox', { name: 'الرقم' })).toBeInTheDocument();
+    expect(screen.getByText('الرقم')).toHaveClass(/visuallyHidden/);
+  });
 });

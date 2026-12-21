@@ -26,6 +26,8 @@ export interface DropdownOption {
 
 interface DropdownBaseProps {
   label: string;
+  /** Hides the label on screen; screen readers still read it. */
+  hideLabel?: boolean;
   options: DropdownOption[];
   placeholder?: string;
   help?: ReactNode;
@@ -68,7 +70,7 @@ const TYPEAHEAD_RESET_MS = 600;
 
 /** CarLog dropdown: single or multi select, search from 8 options, groups, create from the menu. Replaces the native select. */
 export function Dropdown(props: DropdownProps) {
-  const { label, options, placeholder, help, error, disabled = false, loading = false, emptyText, onSearchChange, create } = props;
+  const { label, hideLabel, options, placeholder, help, error, disabled = false, loading = false, emptyText, onSearchChange, create } = props;
   const baseId = useId();
   const triggerId = `${baseId}-trigger`;
   const listId = `${baseId}-list`;
@@ -227,7 +229,7 @@ export function Dropdown(props: DropdownProps) {
   const createText = query.trim();
 
   return (
-    <Field controlId={triggerId} label={label} help={help} error={error} labelAsText>
+    <Field controlId={triggerId} label={label} hideLabel={hideLabel} help={help} error={error} labelAsText>
       <div ref={rootRef} className={styles.root}>
         <div
           ref={triggerRef}

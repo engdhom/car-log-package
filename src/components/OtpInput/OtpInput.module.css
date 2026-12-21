@@ -66,19 +66,27 @@
 }
 .error svg { margin-block-start: 1px; color: var(--color-status-danger-icon); }
 
-.countdown {
+/* «لم يصلك الرمز؟» then the countdown or the resend button (ACCOUNT_SCREENS resend.wait / resend.ready). */
+.resendLine {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  column-gap: var(--space-1);
   margin: 0;
   font-size: var(--font-size-body);
+  line-height: var(--line-height-body);
   color: var(--color-text-secondary);
-  font-variant-numeric: tabular-nums;
 }
+
+.countdown { font-variant-numeric: tabular-nums; }
 
 .resend {
   display: inline-flex;
   align-items: center;
   gap: var(--space-2);
   min-block-size: var(--touch-target);
-  padding-inline: var(--space-3);
+  padding-inline: var(--space-2);
   border: 0;
   border-radius: var(--radius-md);
   background: transparent;
