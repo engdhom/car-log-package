@@ -36,6 +36,8 @@ export function OptionCards({ label, options, value, onChange, clear, error, dis
               name={groupId}
               value={option.value}
               checked={value === option.value}
+              aria-invalid={error ? true : undefined}
+              aria-describedby={error ? `${groupId}-error` : undefined}
               onChange={() => onChange(option.value)}
             />
             <span className={styles.radio} aria-hidden="true" />

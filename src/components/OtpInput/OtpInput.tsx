@@ -149,6 +149,7 @@ export function OtpInput({
       autoFocus={autoFocus && index === 0}
       aria-label={`${label}: الخانة ${index + 1} من ${LENGTH}`}
       aria-invalid={error ? true : undefined}
+      aria-describedby={error ? `${groupId}-error` : undefined}
       onChange={(event) => handleInput(index, event.target.value.replace(digits[index], '') || event.target.value)}
       onKeyDown={(event) => handleKeyDown(index, event)}
       onPaste={handlePaste}
