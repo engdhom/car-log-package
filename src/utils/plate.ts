@@ -56,6 +56,14 @@ export function isLetter(character: string): boolean {
 /** Characters a user types that carry no meaning in a plate: spaces and the tatweel of «هـ». */
 export const isIgnorable = (character: string) => !character.trim() || character === 'ـ';
 
+/**
+ * Digits without leading zeros (D-69): «0123» → «123». A part made only of zeros stays as typed, so the app can
+ * show «أرقام اللوحة لا تكون أصفارًا فقط» instead of «أدخل أرقام اللوحة».
+ */
+export function trimLeadingZeros(digits: string): string {
+  return digits.replace(/^0+(?=[1-9])/, '');
+}
+
 /** Plate in one line for screen readers and logs: «ب ح د 4821». */
 export function describePlate({ letters, digits }: PlateValue): string {
   return `${[...letters].map(shownPlateLetter).join(' ')} ${digits}`.trim();

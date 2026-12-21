@@ -15,10 +15,15 @@ const toKebab = (name) => name.replace(/([a-z0-9])([A-Z])/g, '$1-$2').replace('.
 const pixels = (value) => (value === 0 ? '0' : `${value}px`);
 
 // Flattens a nested object of plain values into [variableName, value] pairs.
+// Reference to a colour token: {color.dark.background.surface} → var(--color-background-surface).
+const isColourReference = (value) => typeof value === 'string' && /^\{color\.(light|dark)\./.test(value);
+const colourReference = (value) => `var(--color-${value.slice(1, -1).split('.').slice(2).map(toKebab).join('-')})`;
+
 function flatten(object, prefix) {
   return Object.entries(object).flatMap(([key, value]) => {
     const name = `${prefix}-${toKebab(key)}`;
-    return typeof value === 'object' ? flatten(value, name) : [[name, value]];
+    if (typeof value === 'object') return flatten(value, name);
+    return [[name, isColourReference(value) ? colourReference(value) : value]];
   });
 }
 
@@ -46,9 +51,7 @@ function componentVariables(componentName, values, mode, prefix = `--${toKebab(c
     else if (key === 'shadow') pairs.push([name, `var(--shadow-${value})`]);
     else if (typeof value === 'string' && /^#|^rgba?\(/.test(value)) pairs.push([name, value]);
     // Reference to a colour token: {color.light.status.danger.text} → var(--color-status-danger-text).
-    else if (typeof value === 'string' && /^\{color\.(light|dark)\./.test(value)) {
-      pairs.push([name, `var(--color-${value.slice(1, -1).split('.').slice(2).map(toKebab).join('-')})`]);
-    }
+    else if (isColourReference(value)) pairs.push([name, colourReference(value)]);
     else if (typeof value === 'number') pairs.push([name, /opacity|degrees|weight|max(letters|digits|lines)|fromOptions|^digits$/i.test(key) ? value : pixels(value)]);
   }
   return pairs;

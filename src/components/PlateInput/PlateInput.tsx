@@ -7,13 +7,16 @@ import { classNames } from '../../utils/classNames';
 import { toArabicIndicDigit, toWesternDigits } from '../../utils/digits';
 import {
   MAX_PLATE_DIGITS, MAX_PLATE_LETTERS, isIgnorable, isLetter, latinPlateLetter, readPastedPlate, shownPlateLetter,
-  toPlateLetter, type PlateValue,
+  toPlateLetter, trimLeadingZeros, type PlateValue,
 } from '../../utils/plate';
 import styles from './PlateInput.module.css';
 
 export interface PlateInputProps {
   label: string;
-  /** Stored plate (D-48): `letters` Arabic («بحد»), `digits` Western («4821»). Partial while typing. */
+  /**
+   * Stored plate (D-48): `letters` Arabic («بحد»), `digits` Western («4821», Arabic-Indic typing converted, D-32).
+   * Leading zeros are removed when the user leaves the digits (D-69); all zeros stay for the app's message.
+   */
   value: PlateValue;
   onChange: (value: PlateValue) => void;
   help?: ReactNode;
@@ -166,7 +169,12 @@ export function PlateInput({ label, value, onChange, help, error, disabled = fal
             onPaste={handlePaste}
             onSelect={keepCaretAtEnd}
             onFocus={(event) => { setActiveHalf(name); keepCaretAtEnd(event); }}
-            onBlur={() => setActiveHalf((current) => (current === name ? null : current))}
+            onBlur={() => {
+              setActiveHalf((current) => (current === name ? null : current));
+              // D-69: leading zeros go when the user leaves the digits, so what they see is what is saved.
+              const trimmed = trimLeadingZeros(latest.current.digits);
+              if (!isLetters && trimmed !== latest.current.digits) emit({ ...latest.current, digits: trimmed });
+            }}
           />
         </div>
         <div className={styles.bottom} aria-hidden="true">

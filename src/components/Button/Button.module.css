@@ -79,12 +79,8 @@
 }
 .dangerOutline:hover:not(:disabled),
 .dangerOutline:active:not(:disabled) {
-  background-color: var(--color-status-danger-background);
-}
-/* Dark mode: tokens give the light look only; surface fill and the danger icon colour until the designer sets it. */
-[data-theme='dark'] .dangerOutline {
-  background-color: var(--color-background-surface);
-  border-color: var(--color-status-danger-icon);
+  /* Dark mode has its own pressed fill; light mode uses the danger background. */
+  background-color: var(--button-danger-outline-background-pressed, var(--color-status-danger-background));
 }
 
 /* Disabled: disabled colours, no border, no shadow. A loading button keeps its variant colours. */

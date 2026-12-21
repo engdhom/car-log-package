@@ -19,6 +19,8 @@
   --plate-twin: var(--color-text-secondary);
   --plate-row-line: var(--color-border-strong); /* n-200 */
   --plate-active-tint: var(--plate-input-active-half-tint);
+  --plate-focus-glow: var(--plate-input-focus-glow);
+  --plate-error-glow: var(--plate-input-error-glow);
   display: grid;
   grid-template-columns: 1fr 1fr;
   direction: rtl;
@@ -37,17 +39,25 @@
   --plate-fill: var(--plate-dark-fill);
   --plate-character: var(--plate-dark-character);
   --plate-twin: var(--plate-dark-twin);
-  --plate-active-tint: var(--plate-dark-cell);
+  --plate-active-tint: var(--plate-input-active-half-tint-dark);
+  --plate-focus-glow: var(--plate-input-focus-glow-dark);
+  --plate-error-glow: var(--plate-input-error-glow-dark);
 }
 
 .plate:focus-within {
   --plate-frame: var(--color-border-focus);
-  box-shadow: 0 0 0 3px var(--plate-input-focus-glow);
+  box-shadow: 0 0 0 3px var(--plate-focus-glow);
 }
 
-.invalid,
-.invalid:focus-within {
+/* Two classes, so error and disabled also win over the dark-mode frame colours. */
+.plate.invalid,
+.plate.invalid:focus-within {
   --plate-frame: var(--color-status-danger-icon);
+}
+
+/* Error wins over focus: red frame and a red glow; the active half keeps its tint and caret. */
+.plate.invalid:focus-within {
+  box-shadow: 0 0 0 3px var(--plate-error-glow);
 }
 
 /* Divider between the halves: on the letters' end side. */
@@ -131,8 +141,8 @@
 .input:focus-visible { outline: none; }
 .input::selection { background: transparent; }
 
-.disabled,
-.disabled:focus-within {
+.plate.disabled,
+.plate.disabled:focus-within {
   --plate-frame: var(--color-action-disabled-text);
   --plate-fill: var(--color-action-disabled-background);
   --plate-character: var(--color-action-disabled-text);

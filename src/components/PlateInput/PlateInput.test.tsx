@@ -119,4 +119,16 @@ describe('PlateInput (7.11 v1.6.0)', () => {
     expect(digitsInput()).toHaveAttribute('aria-invalid', 'true');
     expect(digitsInput()).toHaveAccessibleDescription('أدخل أرقام اللوحة');
   });
+
+  it('removes leading zeros when leaving the digits (D-69), and keeps all zeros', async () => {
+    render(<PlateHarness initial={{ letters: 'بحد', digits: '' }} />);
+    await userEvent.type(digitsInput(), '٠١٢٣');
+    expect(stored().digits).toBe('0123');
+    await userEvent.click(lettersInput());
+    expect(stored().digits).toBe('123');
+    await userEvent.clear(digitsInput());
+    await userEvent.type(digitsInput(), '000');
+    await userEvent.click(lettersInput());
+    expect(stored().digits).toBe('000');
+  });
 });

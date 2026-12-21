@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { describePlate, latinPlateLetter, readPastedPlate, shownPlateLetter, toPlateLetter } from './plate';
+import { describePlate, trimLeadingZeros, latinPlateLetter, readPastedPlate, shownPlateLetter, toPlateLetter } from './plate';
 
 describe('toPlateLetter (FR-8 Plate Rules)', () => {
   it('maps Latin letters, any case, to the stored Arabic letter', () => {
@@ -58,5 +58,15 @@ describe('readPastedPlate', () => {
   it('caps at 3 letters and 4 digits and says which parts are missing', () => {
     expect(readPastedPlate('ABJD 123456')).toEqual({ letters: 'ابح', digits: '1234', badLetter: null });
     expect(readPastedPlate('4821')).toEqual({ letters: null, digits: '4821', badLetter: null });
+  });
+});
+
+describe('trimLeadingZeros (D-69)', () => {
+  it('removes leading zeros but keeps a part made only of zeros', () => {
+    expect(trimLeadingZeros('0123')).toBe('123');
+    expect(trimLeadingZeros('0007')).toBe('7');
+    expect(trimLeadingZeros('1020')).toBe('1020');
+    expect(trimLeadingZeros('000')).toBe('000');
+    expect(trimLeadingZeros('')).toBe('');
   });
 });
