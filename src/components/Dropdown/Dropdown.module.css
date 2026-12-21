@@ -30,6 +30,24 @@
   white-space: nowrap;
 }
 
+/* Clear × before the chevron (optional fields). */
+.clear {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  inline-size: 28px;
+  block-size: 28px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-full);
+  background: transparent;
+  color: var(--color-text-tertiary);
+  cursor: pointer;
+}
+.clear svg { inline-size: 18px; block-size: 18px; }
+.clear:hover { background-color: var(--color-action-tertiary-background-pressed); color: var(--color-text-primary); }
+
 .chevron {
   color: var(--color-text-secondary);
   transition: transform var(--duration-base) var(--easing-standard);
@@ -151,6 +169,18 @@
   color: var(--color-text-primary);
   cursor: pointer;
 }
+.dividerBefore {
+  position: relative;
+  margin-block-start: var(--space-2);
+}
+.dividerBefore::before {
+  content: '';
+  position: absolute;
+  inset-inline: var(--space-2);
+  inset-block-start: calc(var(--space-1) * -1 - 0.5px);
+  border-block-start: 1px solid var(--color-border-default);
+}
+
 .highlighted { background-color: var(--select-menu-option-hover); }
 .selected { background-color: var(--select-menu-option-selected); }
 .selected .title { font-weight: var(--font-weight-bold); }

@@ -6,12 +6,35 @@ Reusable UI for CarLog | سجل المركبة: design tokens, base styles and c
 
 ```ts
 import '@carlog/ui-package/style.css'; // tokens, Almarai font, base styles
-import { Icon } from '@carlog/ui-package';
+import { Button, TextField, ToastProvider } from '@carlog/ui-package';
 ```
+
+Wrap the app once in `<ToastProvider>` to use `useToast()`.
+
+## Components
+
+| Group | Components |
+|---|---|
+| Actions | `Button`, `Spinner`, `RouteLoader`, `Icon` |
+| Fields | `TextField`, `PasswordField`, `NumberField`, `OtpInput`, `DateField`, `Dropdown`, `PlateInput` |
+| Choices | `Checkbox` (links + error for consent), `Radio`, `Switch`, `OptionCards` |
+| Display | `Card`, `Avatar`, `ProgressBar`, `PlateTag`, `AccountMenu` |
+| Feedback | `Banner`, `ToastProvider` + `useToast`, `Dialog` |
+
+- Digits (D-32): `TextField`, `NumberField`, `OtpInput` and `PlateInput` turn Arabic-Indic and Persian digits into 0-9. `PasswordField` never changes a character.
+- Dates are stored as Gregorian ISO (`2027-02-19`); Hijri is display and picking only.
+- Plates are stored as Latin letters + Western digits (`BJD 4821`).
 
 - The page must be RTL: `<html lang="ar" dir="rtl">`.
 - Theme: light by default. Set `data-theme="dark"` on `<html>` for dark mode.
 - Use only semantic variables (`var(--color-text-primary)`), never raw hex.
+
+## Link into an app (local development)
+
+```bash
+npm run build && npm link                 # in frontend/package
+npm link @carlog/ui-package               # in the app
+```
 
 ## Develop
 

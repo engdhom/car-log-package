@@ -1,9 +1,11 @@
 /* Shared look for Checkbox and Radio: a row at least 44 high, the label is part of the target. */
 .option {
   display: inline-flex;
-  align-items: center;
+  align-items: flex-start;
+  padding-block: 10px; /* keeps a 44 row for one line; long labels wrap with the box on the first line */
   gap: var(--space-3);
   min-block-size: var(--touch-target);
+  box-sizing: border-box;
   font-size: var(--font-size-body);
   line-height: var(--line-height-body);
   color: var(--color-text-primary);
@@ -19,6 +21,7 @@
 }
 
 .box {
+  margin-block-start: 2px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -62,3 +65,28 @@
   border-color: var(--color-action-disabled-background);
 }
 .input:disabled + .box .check { stroke: var(--color-action-disabled-text); }
+
+.text a {
+  color: var(--color-text-link);
+  font-weight: var(--font-weight-bold);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.invalid { border: 2px solid var(--color-status-danger-icon); }
+
+.withError {
+  display: flex;
+  flex-direction: column;
+}
+
+.error {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-1);
+  margin: 0;
+  font-size: var(--font-size-caption);
+  line-height: var(--line-height-caption);
+  color: var(--color-status-danger-text);
+}
+.error svg { margin-block-start: 1px; color: var(--color-status-danger-icon); }

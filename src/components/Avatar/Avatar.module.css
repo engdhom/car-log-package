@@ -1,0 +1,14 @@
+.avatar {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  border-radius: var(--radius-full);
+  background-color: var(--color-action-primary-background);
+  color: var(--color-action-primary-text);
+  font-weight: var(--font-weight-extra-bold);
+  line-height: 1;
+  user-select: none;
+}
+.md { inline-size: 36px; block-size: 36px; font-size: var(--avatar-font-size-36); }
+.lg { inline-size: 64px; block-size: 64px; font-size: var(--avatar-font-size-64); }

@@ -1,0 +1,36 @@
+.banner {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: var(--space-3) 14px;
+  border-radius: var(--radius-md);
+  font-size: 13px;
+  line-height: 20px;
+}
+
+.icon { margin-block-start: 0; }
+
+.content { flex: 1; min-inline-size: 0; }
+
+.title {
+  display: block;
+  font-size: var(--font-size-label);
+  font-weight: var(--font-weight-bold);
+}
+
+/* Links inside a banner use the banner's text colour, bold and underlined. */
+.banner a {
+  color: inherit;
+  font-weight: var(--font-weight-bold);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.success { background-color: var(--color-status-success-background); color: var(--color-status-success-text); }
+.success .icon { color: var(--color-status-success-icon); }
+.warning { background-color: var(--color-status-warning-background); color: var(--color-status-warning-text); }
+.warning .icon { color: var(--color-status-warning-icon); }
+.danger { background-color: var(--color-status-danger-background); color: var(--color-status-danger-text); }
+.danger .icon { color: var(--color-status-danger-icon); }
+.info { background-color: var(--color-status-info-background); color: var(--color-status-info-text); }
+.info .icon { color: var(--color-status-info-icon); }

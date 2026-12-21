@@ -1,0 +1,95 @@
+.root { position: relative; }
+
+/* Account button: avatar + first name + chevron, radius full, 1 px border. */
+.button {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-block-size: var(--touch-target);
+  padding-block: var(--space-1);
+  padding-inline: var(--space-1) var(--space-3);
+  border: 1px solid var(--color-border-default);
+  border-radius: var(--radius-full);
+  background-color: var(--color-background-surface);
+  color: var(--color-text-primary);
+  font-family: inherit;
+  font-size: var(--font-size-label);
+  font-weight: var(--font-weight-bold);
+  cursor: pointer;
+}
+.button:hover,
+.buttonOpen { background-color: var(--color-action-tertiary-background-pressed); }
+
+.firstName {
+  max-inline-size: 140px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.chevron {
+  color: var(--color-text-secondary);
+  transition: transform var(--duration-base) var(--easing-standard);
+}
+.chevronOpen { transform: rotate(180deg); }
+
+/* Menu: 240 wide under the button, aligned to its end side. */
+.menu {
+  position: absolute;
+  inset-block-start: calc(100% + var(--space-2));
+  inset-inline-end: 0;
+  z-index: var(--z-dropdown);
+  inline-size: var(--account-menu-width);
+  padding: var(--account-menu-padding);
+  border: 1px solid var(--color-border-default);
+  border-radius: var(--account-menu-radius);
+  background-color: var(--color-background-surface);
+  box-shadow: var(--account-menu-shadow);
+  animation: menuEnter var(--duration-base) var(--easing-enter);
+}
+
+@keyframes menuEnter {
+  from { opacity: 0; transform: translateY(-4px); }
+}
+
+.header {
+  display: flex;
+  flex-direction: column;
+  padding: var(--space-2) 10px 10px;
+  margin-block-end: var(--space-1);
+  border-block-end: 1px solid var(--color-border-default);
+}
+
+.name {
+  font-size: var(--font-size-label);
+  line-height: var(--line-height-label);
+}
+
+.email {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: var(--font-size-caption);
+  line-height: var(--line-height-caption);
+  color: var(--color-text-tertiary);
+}
+
+.item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  inline-size: 100%;
+  block-size: var(--account-menu-item-height);
+  padding-inline: 10px;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--color-text-primary);
+  font-family: inherit;
+  font-size: var(--font-size-body);
+  text-align: start;
+  cursor: pointer;
+}
+.item:hover,
+.item:focus-visible { background-color: var(--color-action-tertiary-background-pressed); }
+.item:focus-visible { outline-offset: 0; }

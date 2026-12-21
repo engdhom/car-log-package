@@ -20,6 +20,8 @@ export interface DropdownOption {
   icon?: LucideIcon;
   /** Group label («ورش زرتها»). Groups show in the order they first appear. */
   group?: string;
+  /** Draws a divider line above this option (e.g. after «السعودية» at the top of the country list). */
+  dividerBefore?: boolean;
 }
 
 interface DropdownBaseProps {
@@ -49,6 +51,8 @@ interface SingleProps extends DropdownBaseProps {
   multiple?: false;
   value: string | null;
   onChange: (value: string) => void;
+  /** For optional fields: shows a clear × before the chevron while a value is chosen. */
+  onClear?: () => void;
 }
 
 interface MultipleProps extends DropdownBaseProps {
@@ -252,6 +256,22 @@ export function Dropdown(props: DropdownProps) {
               <Chips options={selectedOptions} disabled={disabled} onRemove={removeChoice} />
             )}
           </div>
+          {!props.multiple && props.onClear && props.value !== null && !disabled && (
+            <button
+              type="button"
+              className={styles.clear}
+              aria-label={`مسح ${label}`}
+              onPointerDown={(event) => event.stopPropagation()}
+              onClick={(event) => {
+                event.stopPropagation();
+                if (!props.multiple) props.onClear?.();
+                setOpen(false);
+                triggerRef.current?.focus();
+              }}
+            >
+              <Icon icon={X} size="md" />
+            </button>
+          )}
           <Icon icon={ChevronDown} size="md" className={classNames(styles.chevron, open && styles.chevronOpen)} />
         </div>
 
@@ -308,6 +328,7 @@ export function Dropdown(props: DropdownProps) {
                           aria-selected={selected}
                           className={classNames(
                             styles.option,
+                            option.dividerBefore && styles.dividerBefore,
                             highlighted === option.value && styles.highlighted,
                             selected && styles.selected,
                           )}

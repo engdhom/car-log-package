@@ -1,0 +1,46 @@
+.dialog {
+  inline-size: calc(100% - var(--space-8));
+  max-inline-size: var(--dialog-max-width);
+  padding: 0;
+  border: 0;
+  border-radius: var(--dialog-radius);
+  background-color: var(--color-background-surface);
+  color: var(--color-text-primary);
+  box-shadow: var(--dialog-shadow);
+}
+
+.dialog[open] { animation: dialogEnter var(--duration-slow) var(--easing-enter); }
+
+.dialog::backdrop { background-color: var(--color-background-overlay); }
+
+.panel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--dialog-padding);
+}
+
+.title {
+  margin: 0;
+  font-size: var(--font-size-h3);
+  line-height: var(--line-height-h3);
+  font-weight: var(--font-weight-h3);
+}
+
+.body {
+  font-size: var(--font-size-body);
+  line-height: var(--line-height-body);
+  color: var(--color-text-secondary);
+}
+
+/* Actions at the bottom; the first (primary) sits on the start side. */
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  margin-block-start: var(--space-4);
+}
+
+@keyframes dialogEnter {
+  from { opacity: 0; transform: scale(0.96); }
+}

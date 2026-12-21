@@ -1,6 +1,7 @@
 import { useEffect, useId, useRef, useState, type ClipboardEvent, type KeyboardEvent, type ReactNode } from 'react';
 import { CircleAlert } from 'lucide-react';
 import { Icon } from '../Icon';
+import { Spinner } from '../Spinner';
 import { classNames } from '../../utils/classNames';
 import { toWesternDigits } from '../../utils/digits';
 import styles from './OtpInput.module.css';
@@ -18,10 +19,18 @@ export interface OtpInputProps {
   /** One message under the row; all boxes turn red. */
   error?: ReactNode;
   disabled?: boolean;
-  /** Called when the user asks for a new code. The countdown restarts. */
-  onResend: () => void;
-  /** Seconds before the code can be sent again. Default 120 (2 minutes). */
-  resendCooldownSeconds?: number;
+  /**
+   * Called when the user asks for a new code. May return a promise: the link shows the spinner until it settles.
+   * The countdown does not restart by itself; it follows `resendAvailableInSeconds` from the server's answer.
+   */
+  onResend: () => Promise<void> | void;
+  /**
+   * Seconds until a new code may be sent, as the server says (e.g. 120). The countdown restarts whenever this
+   * value changes, and after each resend with the latest value (even when the server returns the same number).
+   */
+  resendAvailableInSeconds: number;
+  /** Resend not allowed now, e.g. the hourly limit; the app explains why in a banner. */
+  resendDisabled?: boolean;
   autoFocus?: boolean;
 }
 
@@ -36,12 +45,22 @@ export function OtpInput({
   error,
   disabled = false,
   onResend,
-  resendCooldownSeconds = 120,
+  resendAvailableInSeconds,
+  resendDisabled = false,
   autoFocus = false,
 }: OtpInputProps) {
   const groupId = useId();
   const boxes = useRef<Array<HTMLInputElement | null>>([]);
-  const [secondsLeft, setSecondsLeft] = useState(resendCooldownSeconds);
+  const latestValue = useRef(value);
+  latestValue.current = value;
+  const [secondsLeft, setSecondsLeft] = useState(resendAvailableInSeconds);
+  const [resending, setResending] = useState(false);
+  const [resendRound, setResendRound] = useState(0);
+
+  // Restart from the server's value when it changes, and after every finished resend.
+  useEffect(() => {
+    setSecondsLeft(resendAvailableInSeconds);
+  }, [resendAvailableInSeconds, resendRound]);
 
   useEffect(() => {
     if (secondsLeft <= 0) return;
@@ -53,12 +72,14 @@ export function OtpInput({
 
   function update(next: string, focusIndex: number) {
     const code = next.slice(0, LENGTH);
+    latestValue.current = code;
     onChange(code);
     boxes.current[Math.min(focusIndex, LENGTH - 1)]?.focus();
     if (code.length === LENGTH) onComplete?.(code);
   }
 
   function handleInput(index: number, typed: string) {
+    const value = latestValue.current;
     const typedDigits = toWesternDigits(typed).replace(/\D/g, '');
     if (!typedDigits) return;
     // Typing into any box continues from the first empty one, so the code has no gaps.
@@ -67,9 +88,10 @@ export function OtpInput({
   }
 
   function handleKeyDown(index: number, event: KeyboardEvent<HTMLInputElement>) {
+    const value = latestValue.current;
     if (event.key === 'Backspace') {
       event.preventDefault();
-      const removeAt = digits[index] ? index : index - 1;
+      const removeAt = value[index] ? index : index - 1;
       if (removeAt < 0) return;
       update(value.slice(0, removeAt) + value.slice(removeAt + 1), removeAt);
     } else if (event.key === 'ArrowLeft' && index > 0) {
@@ -85,9 +107,14 @@ export function OtpInput({
     if (pasted) update(pasted, pasted.length);
   }
 
-  function handleResend() {
-    onResend();
-    setSecondsLeft(resendCooldownSeconds);
+  async function handleResend() {
+    setResending(true);
+    try {
+      await onResend();
+    } finally {
+      setResending(false);
+      setResendRound((round) => round + 1);
+    }
   }
 
   const box = (index: number) => (
@@ -123,12 +150,19 @@ export function OtpInput({
           <span>{error}</span>
         </p>
       )}
-      {secondsLeft > 0 ? (
+      {secondsLeft > 0 && !resending && !resendDisabled ? (
         <p className={styles.countdown} aria-live="off">
           أعد الإرسال بعد <bdi>{formatCountdown(secondsLeft)}</bdi>
         </p>
       ) : (
-        <button type="button" className={styles.resend} onClick={handleResend} disabled={disabled}>
+        <button
+          type="button"
+          className={styles.resend}
+          onClick={handleResend}
+          disabled={disabled || resendDisabled || resending}
+          aria-busy={resending || undefined}
+        >
+          {resending && <Spinner size="sm" />}
           أعد الإرسال
         </button>
       )}

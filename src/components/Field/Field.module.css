@@ -52,7 +52,7 @@
 }
 
 /* The frame shows focus itself, so its inner control needs no outline. */
-.frame :focus-visible { outline: none; }
+.frame > input:focus-visible { outline: none; }
 
 .invalid,
 .invalid:hover:not(.disabled) {

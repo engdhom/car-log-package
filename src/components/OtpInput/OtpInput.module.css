@@ -8,20 +8,20 @@
 /* 4 + 4 with a wider gap between the groups. Always LTR. */
 .row {
   display: flex;
-  gap: var(--space-4);
+  gap: var(--otp-group-gap);
 }
 
 .group {
   display: flex;
-  gap: var(--space-2);
+  gap: var(--otp-gap);
 }
 
 .box {
-  inline-size: 40px;
-  block-size: var(--control-lg);
+  inline-size: var(--otp-box-width);
+  block-size: var(--otp-box-height);
   padding: 0;
   border: 1px solid var(--color-border-default);
-  border-radius: var(--radius-md);
+  border-radius: var(--otp-box-radius);
   background-color: var(--color-background-surface);
   color: var(--color-text-primary);
   font-family: inherit;
@@ -74,6 +74,9 @@
 }
 
 .resend {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
   min-block-size: var(--touch-target);
   padding-inline: var(--space-3);
   border: 0;

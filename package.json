@@ -1,6 +1,6 @@
 {
   "name": "@carlog/ui-package",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "CarLog | سجل المركبة reusable UI components and design tokens",
   "private": true,
   "type": "module",

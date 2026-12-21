@@ -40,7 +40,7 @@ function componentVariables(componentName, values, mode, prefix = `--${toKebab(c
     else if (key.toLowerCase().endsWith('radius') && typeof value === 'string') pairs.push([name, `var(--radius-${value})`]);
     else if (key === 'shadow') pairs.push([name, `var(--shadow-${value})`]);
     else if (typeof value === 'string' && /^#|^rgba?\(/.test(value)) pairs.push([name, value]);
-    else if (typeof value === 'number') pairs.push([name, /opacity|degrees|max(letters|digits|lines)|fromOptions/i.test(key) ? value : pixels(value)]);
+    else if (typeof value === 'number') pairs.push([name, /opacity|degrees|max(letters|digits|lines)|fromOptions|^digits$/i.test(key) ? value : pixels(value)]);
   }
   return pairs;
 }
