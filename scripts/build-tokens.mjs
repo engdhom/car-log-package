@@ -33,14 +33,23 @@ function componentVariables(componentName, values, mode, prefix = `--${toKebab(c
       continue;
     }
     const name = `${prefix}-${toKebab(key)}`;
-    if (Array.isArray(value) || key === 'letters') continue;
+    if (key === 'letters') continue;
+    if (Array.isArray(value)) {
+      // Number lists are CSS shorthands, e.g. segmentPadding [10, 16] → "10px 16px".
+      if (value.every((item) => typeof item === 'number')) pairs.push([name, value.map(pixels).join(' ')]);
+      continue;
+    }
     if (typeof value === 'object') pairs.push(...componentVariables(componentName, value, mode, name));
     else if (key.endsWith('Ms')) pairs.push([name.replace(/-ms$/, ''), `${value}ms`]);
     else if (key.endsWith('Px')) pairs.push([name.replace(/-px$/, '-distance'), pixels(value)]);
     else if (key.toLowerCase().endsWith('radius') && typeof value === 'string') pairs.push([name, `var(--radius-${value})`]);
     else if (key === 'shadow') pairs.push([name, `var(--shadow-${value})`]);
     else if (typeof value === 'string' && /^#|^rgba?\(/.test(value)) pairs.push([name, value]);
-    else if (typeof value === 'number') pairs.push([name, /opacity|degrees|max(letters|digits|lines)|fromOptions|^digits$/i.test(key) ? value : pixels(value)]);
+    // Reference to a colour token: {color.light.status.danger.text} → var(--color-status-danger-text).
+    else if (typeof value === 'string' && /^\{color\.(light|dark)\./.test(value)) {
+      pairs.push([name, `var(--color-${value.slice(1, -1).split('.').slice(2).map(toKebab).join('-')})`]);
+    }
+    else if (typeof value === 'number') pairs.push([name, /opacity|degrees|weight|max(letters|digits|lines)|fromOptions|^digits$/i.test(key) ? value : pixels(value)]);
   }
   return pairs;
 }

@@ -3,11 +3,15 @@
   --plate-fill: #ffffff; /* the plate is white in light mode by design (7.11) */
   --plate-character: var(--color-text-primary);
   --plate-twin: var(--color-text-tertiary);
+  --plate-tag-current-border: var(--plate-tag-border);
+  --plate-tag-current-padding: var(--space-1) var(--space-2);
+  --plate-tag-current-gap: var(--plate-tag-column-gap);
+  --plate-tag-current-twin-gap: 3px;
   display: inline-flex;
   direction: rtl;
   vertical-align: middle;
   overflow: hidden;
-  border: var(--plate-tag-border) solid var(--plate-frame);
+  border: var(--plate-tag-current-border) solid var(--plate-frame);
   border-radius: var(--plate-tag-radius);
   background-color: var(--plate-fill);
   color: var(--plate-character);
@@ -26,20 +30,20 @@
 .segment {
   display: flex;
   align-items: flex-start;
-  gap: var(--plate-tag-column-gap);
-  padding: var(--space-1) var(--space-2);
+  gap: var(--plate-tag-current-gap);
+  padding: var(--plate-tag-current-padding);
 }
 
 /* Divider: on the letters' end side, where they meet the digits. */
 .letters {
-  border-inline-end: var(--plate-tag-border) solid var(--plate-frame);
+  border-inline-end: var(--plate-tag-current-border) solid var(--plate-frame);
 }
 
 .column {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 3px;
+  gap: var(--plate-tag-current-twin-gap);
   min-inline-size: 8px;
 }
 
@@ -48,3 +52,14 @@
   font-weight: var(--font-weight-bold);
   color: var(--plate-twin);
 }
+
+/* Page header size (vehicle details). */
+.large {
+  --plate-tag-current-border: var(--plate-tag-large-border);
+  --plate-tag-current-padding: var(--plate-tag-large-segment-padding);
+  --plate-tag-current-gap: var(--plate-tag-large-column-gap);
+  --plate-tag-current-twin-gap: 6px;
+  border-radius: var(--plate-tag-large-radius);
+  font-size: var(--plate-tag-large-font-size);
+}
+.large .twin { font-size: var(--plate-tag-large-twin-font-size); }

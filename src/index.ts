@@ -19,6 +19,7 @@ export * from './components/Banner';
 export * from './components/Toast';
 export * from './components/Dialog';
 export * from './components/Card';
+export * from './components/EmptyState';
 export * from './components/Avatar';
 export * from './components/AccountMenu';
 export * from './components/Dropdown';
@@ -28,3 +29,4 @@ export * from './components/PlateTag';
 export * from './components/RouteLoader';
 
 export { formatNumber } from './utils/locale';
+export { EMPTY_PLATE, describePlate, type PlateValue } from './utils/plate';

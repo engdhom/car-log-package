@@ -15,15 +15,15 @@ Wrap the app once in `<ToastProvider>` to use `useToast()`.
 
 | Group | Components |
 |---|---|
-| Actions | `Button`, `Spinner`, `RouteLoader`, `Icon` |
+| Actions | `Button` (incl. `dangerOutline`), `Spinner`, `RouteLoader`, `Icon` |
 | Fields | `TextField`, `PasswordField`, `NumberField`, `OtpInput`, `DateField`, `Dropdown`, `PlateInput` |
 | Choices | `Checkbox` (links + error for consent), `Radio`, `Switch`, `OptionCards` |
-| Display | `Card`, `Avatar`, `ProgressBar`, `PlateTag`, `AccountMenu` |
+| Display | `Card`, `EmptyState`, `Avatar`, `ProgressBar`, `PlateTag` (sm, lg), `AccountMenu` |
 | Feedback | `Banner`, `ToastProvider` + `useToast`, `Dialog` |
 
 - Digits (D-32): `TextField`, `NumberField`, `OtpInput` and `PlateInput` turn Arabic-Indic and Persian digits into 0-9. `PasswordField` never changes a character.
 - Dates are stored as Gregorian ISO (`2027-02-19`); Hijri is display and picking only.
-- Plates are stored as Latin letters + Western digits (`BJD 4821`).
+- Plates follow D-48 and the database columns: `{ letters: 'بحد', digits: '4821' }` (Arabic letters without spaces, heh stored as «ه»; Western digits). `PlateInput` and `PlateTag` take this `PlateValue`.
 
 - The page must be RTL: `<html lang="ar" dir="rtl">`.
 - Theme: light by default. Set `data-theme="dark"` on `<html>` for dark mode.

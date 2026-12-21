@@ -72,6 +72,21 @@
   background-color: var(--color-action-danger-background-pressed);
 }
 
+.dangerOutline {
+  background-color: var(--button-danger-outline-background);
+  border: var(--button-danger-outline-border-width) solid var(--button-danger-outline-border);
+  color: var(--button-danger-outline-text);
+}
+.dangerOutline:hover:not(:disabled),
+.dangerOutline:active:not(:disabled) {
+  background-color: var(--color-status-danger-background);
+}
+/* Dark mode: tokens give the light look only; surface fill and the danger icon colour until the designer sets it. */
+[data-theme='dark'] .dangerOutline {
+  background-color: var(--color-background-surface);
+  border-color: var(--color-status-danger-icon);
+}
+
 /* Disabled: disabled colours, no border, no shadow. A loading button keeps its variant colours. */
 .button:disabled {
   cursor: not-allowed;

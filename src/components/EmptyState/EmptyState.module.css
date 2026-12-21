@@ -1,0 +1,42 @@
+.emptyState {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-12) var(--space-6);
+  text-align: center;
+}
+
+.badge {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  inline-size: var(--empty-state-icon-badge);
+  block-size: var(--empty-state-icon-badge);
+  border-radius: var(--empty-state-icon-badge-radius);
+  background-color: var(--color-background-surface-subtle);
+  color: var(--color-text-secondary);
+}
+
+/* Two classes beat the Icon size class. */
+.badge .icon {
+  inline-size: var(--empty-state-icon-size);
+  block-size: var(--empty-state-icon-size);
+}
+
+.title {
+  margin: var(--space-1) 0 0;
+  font-size: var(--font-size-h3);
+  line-height: var(--line-height-h3);
+  font-weight: var(--font-weight-h3);
+  color: var(--color-text-primary);
+}
+
+.description {
+  margin: 0;
+  font-size: var(--font-size-body-lg);
+  line-height: var(--line-height-body-lg);
+  color: var(--color-text-secondary);
+}
+
+.action { margin-block-start: var(--space-2); }

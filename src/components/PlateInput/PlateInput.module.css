@@ -1,7 +1,6 @@
 .field {
   display: flex;
   flex-direction: column;
-  align-items: flex-start;
   gap: var(--space-2);
 }
 
@@ -12,15 +11,19 @@
   color: var(--color-text-primary);
 }
 
-/* Shaped like a real plate: letters on the start (right) side, digits on the end (left) side. */
+/* Shaped like the real Saudi plate (7.11): two equal halves, letters on the start (right) side. */
 .plate {
   --plate-frame: var(--color-text-primary);
   --plate-fill: #ffffff; /* the plate is white in light mode by design (7.11) */
-  --plate-cell: var(--color-background-page);
   --plate-character: var(--color-text-primary);
-  --plate-twin: var(--color-text-tertiary);
-  display: inline-flex;
+  --plate-twin: var(--color-text-secondary);
+  --plate-row-line: var(--color-border-strong); /* n-200 */
+  --plate-active-tint: var(--plate-input-active-half-tint);
+  display: grid;
+  grid-template-columns: 1fr 1fr;
   direction: rtl;
+  inline-size: 100%;
+  max-inline-size: var(--plate-input-max-width);
   overflow: hidden;
   border: var(--plate-input-border) solid var(--plate-frame);
   border-radius: var(--plate-input-radius);
@@ -32,21 +35,9 @@
 [data-theme='dark'] .plate {
   --plate-frame: var(--plate-dark-frame);
   --plate-fill: var(--plate-dark-fill);
-  --plate-cell: var(--plate-dark-cell);
   --plate-character: var(--plate-dark-character);
   --plate-twin: var(--plate-dark-twin);
-}
-
-.letters,
-.digits {
-  display: flex;
-  gap: var(--plate-input-cell-gap);
-  padding: 6px;
-}
-
-/* Divider: on the letters' end side, where they meet the digits. */
-.letters {
-  border-inline-end: var(--plate-input-border) solid var(--plate-frame);
+  --plate-active-tint: var(--plate-dark-cell);
 }
 
 .plate:focus-within {
@@ -59,68 +50,96 @@
   --plate-frame: var(--color-status-danger-icon);
 }
 
-.cell {
-  position: relative;
+/* Divider between the halves: on the letters' end side. */
+.half:first-child {
+  border-inline-end: var(--plate-input-divider) solid var(--plate-frame);
+}
+
+.top,
+.bottom {
   display: flex;
-  flex-direction: column;
   align-items: center;
   justify-content: center;
-  inline-size: var(--plate-input-cell-width);
-  block-size: var(--plate-input-cell-height);
-  border-radius: var(--plate-input-cell-radius);
-  background-color: var(--plate-cell);
+  line-height: 1;
 }
 
-.cell:focus-within {
-  background-color: var(--plate-fill);
-  box-shadow: inset 0 0 0 2px var(--color-border-focus);
+.top {
+  position: relative;
+  block-size: var(--plate-input-top-row-height);
+  border-block-end: var(--plate-input-bottom-row-row-line) solid var(--plate-row-line);
+  color: var(--plate-character);
+  font-size: var(--plate-input-top-row-font-size);
+  font-weight: var(--plate-input-top-row-font-weight);
 }
 
-.character {
+.active .top { background-color: var(--plate-active-tint); }
+
+.bottom {
+  block-size: var(--plate-input-bottom-row-height);
+  color: var(--plate-twin);
+  font-size: var(--plate-input-bottom-row-font-size);
+  font-weight: var(--plate-input-bottom-row-font-weight);
+}
+
+/* Fixed columns, so each twin sits exactly under its own character. */
+.column {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  inline-size: var(--plate-input-column-width);
+  block-size: 1.4em;
+}
+
+.bad {
+  border-radius: 6px; /* 7.11 pill, between radius xs and sm */
+  background-color: var(--color-status-danger-background);
+  color: var(--color-status-danger-text);
+}
+
+.placeholder {
+  font-size: var(--font-size-body);
+  font-weight: var(--font-weight-regular);
+  color: var(--color-text-tertiary);
+}
+
+/* Drawn caret after the last character of the active half (the real caret is hidden). */
+.caret {
+  inline-size: 2px;
+  block-size: 26px;
+  margin-inline: 2px;
+  background-color: var(--color-border-focus);
+  animation: caretBlink 1s steps(1) infinite;
+}
+
+@keyframes caretBlink {
+  50% { opacity: 0; }
+}
+
+/* The real input covers the top row: it takes focus, typing and paste; the columns draw what it holds. */
+.input {
+  position: absolute;
+  inset: 0;
   inline-size: 100%;
   padding: 0;
   border: 0;
   background: transparent;
-  color: var(--plate-character);
-  font-family: inherit;
-  font-size: 21px;
-  line-height: 24px;
-  font-weight: var(--font-weight-extra-bold);
-  text-align: center;
+  color: transparent;
   caret-color: transparent;
+  font-size: 16px; /* 16 or more stops iOS zooming in on focus */
+  cursor: text;
 }
-.character:focus-visible { outline: none; }
-.character::placeholder {
-  color: var(--color-text-disabled);
-  font-weight: var(--font-weight-regular);
-}
-
-.twin {
-  margin-block-start: 3px;
-  font-size: 10px;
-  line-height: 12px;
-  font-weight: var(--font-weight-bold);
-  color: var(--plate-twin);
-}
-
-.bad,
-.bad:focus-within {
-  background-color: var(--color-status-danger-background);
-  box-shadow: inset 0 0 0 2px var(--color-status-danger-icon);
-}
-.bad .character,
-.bad .twin { color: var(--color-status-danger-text); }
+.input:focus-visible { outline: none; }
+.input::selection { background: transparent; }
 
 .disabled,
 .disabled:focus-within {
   --plate-frame: var(--color-action-disabled-text);
   --plate-fill: var(--color-action-disabled-background);
-  --plate-cell: var(--color-action-disabled-background);
   --plate-character: var(--color-action-disabled-text);
   --plate-twin: var(--color-action-disabled-text);
   box-shadow: none;
 }
-.disabled .character { cursor: not-allowed; }
+.disabled .input { cursor: not-allowed; }
 
 .help,
 .error {

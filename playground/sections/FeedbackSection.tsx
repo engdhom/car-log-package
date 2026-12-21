@@ -19,7 +19,7 @@ export function FeedbackSection() {
           <Button variant="secondary" onClick={() => showToast({ message: 'حُذف السجل', action: { label: 'تراجع', onClick: () => showToast({ message: 'تم التراجع' }) } })}>Toast مع تراجع</Button>
         </div>
       </Example>
-      <Example name="Dialog: Esc أو الضغط خارجه يغلقه">
+      <Example name="Dialog: التركيز على «ابقَ هنا»، وEsc أو الضغط خارجه مثله">
         <Button variant="secondary" onClick={() => setDialogOpen(true)}>افتح النافذة</Button>
         <Dialog
           open={dialogOpen}

@@ -1,12 +1,12 @@
 import { useState } from 'react';
-import { LogOut, User } from 'lucide-react';
-import { AccountMenu, Avatar, Card, PlateInput, PlateTag, ProgressBar, useToast } from '../../src';
+import { Car, LogOut, Plus, User } from 'lucide-react';
+import { AccountMenu, Avatar, Button, Card, EMPTY_PLATE, EmptyState, PlateInput, PlateTag, ProgressBar, useToast, type PlateValue } from '../../src';
 import { Example, Section, Value } from '../Section';
 
 export function DisplaySection() {
   const { showToast } = useToast();
-  const [plate, setPlate] = useState('BJD 4821');
-  const [newPlate, setNewPlate] = useState('');
+  const [plate, setPlate] = useState<PlateValue>({ letters: 'بحد', digits: '4821' });
+  const [newPlate, setNewPlate] = useState<PlateValue>(EMPTY_PLATE);
   return (
     <Section id="display" title="العرض">
       <Example name="AccountMenu: الأسهم، Esc، Home/End">
@@ -33,14 +33,21 @@ export function DisplaySection() {
         <ProgressBar value={4} max={5} tone="warning" label="قريبًا" />
         <ProgressBar value={5} max={5} tone="danger" label="متأخرة" />
       </Example>
-      <Example name="PlateInput: اكتب عربي أو إنجليزي، الصق «4821 BJD»، جرّب «ث»">
-        <PlateInput label="رقم اللوحة" value={plate} onChange={setPlate} help="كما يظهر على لوحة المركبة" />
-        <PlateInput label="لوحة جديدة" value={newPlate} onChange={setNewPlate} />
-        <PlateInput label="معطّل" value="KSA 12" onChange={() => {}} disabled />
-        <Value>{JSON.stringify(plate)} · {JSON.stringify(newPlate)}</Value>
+      <Example name="PlateInput: اكتب عربي أو إنجليزي، الصق «4821 BJD»، جرّب «ث»، Backspace في الأرقام الفارغة يرجع للحروف">
+        <PlateInput label="رقم اللوحة" value={newPlate} onChange={setNewPlate} help="اكتب الحروف بالعربية أو الإنجليزية" />
+        <PlateInput label="مكتملة" value={plate} onChange={setPlate} />
+        <PlateInput label="بلا أرقام عند الحفظ" value={{ letters: 'بحد', digits: '' }} onChange={() => {}} error="أدخل أرقام اللوحة" />
+        <PlateInput label="معطّل" value={{ letters: 'ه', digits: '7' }} onChange={() => {}} disabled />
+        <Value>{JSON.stringify(newPlate)} · {JSON.stringify(plate)}</Value>
       </Example>
-      <Example name="PlateTag">
-        <div className="row"><PlateTag value={plate} /><PlateTag value="H 7" /></div>
+      <Example name="PlateTag: sm · lg">
+        <div className="row"><PlateTag value={plate} /><PlateTag value={{ letters: 'ه', digits: '7' }} /><PlateTag value={plate} size="lg" /></div>
+      </Example>
+      <Example name="EmptyState داخل Card">
+        <Card padding="lg">
+          <EmptyState icon={Car} title="لم تضف أي مركبة بعد" description="أضف مركبتك لتحفظ بياناتها في مكان واحد."
+            action={<Button size="lg" icon={Plus}>أضف مركبتك الأولى</Button>} />
+        </Card>
       </Example>
     </Section>
   );

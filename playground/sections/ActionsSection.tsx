@@ -17,6 +17,7 @@ export function ActionsSection() {
           <Button variant="secondary">تعديل</Button>
           <Button variant="tertiary">إلغاء</Button>
           <Button variant="danger" icon={Trash2}>احذف</Button>
+          <Button variant="dangerOutline" icon={Trash2}>حذف</Button>
           <Button disabled>معطّل</Button>
         </div>
       </Example>

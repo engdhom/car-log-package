@@ -1,73 +1,93 @@
-// Saudi plate letters and the stored plate format "BJD 4821" (Latin letters, Western digits).
+// Saudi plate letters and the stored plate (D-48): letters in Arabic, digits Western, kept as two parts
+// like the database columns PlateLetters («بحد») and PlateDigits («4821»).
 import { toWesternDigits } from './digits';
 
-/** The 17 plate letters: Arabic as shown on the plate → Latin twin (design tokens component.plateInput.letters). */
-const PLATE_LETTERS: Array<[arabic: string, latin: string]> = [
-  ['ا', 'A'], ['ب', 'B'], ['ح', 'J'], ['د', 'D'], ['ر', 'R'], ['س', 'S'], ['ص', 'X'], ['ط', 'T'], ['ع', 'E'],
-  ['ق', 'G'], ['ك', 'K'], ['ل', 'L'], ['م', 'Z'], ['ن', 'N'], ['هـ', 'H'], ['و', 'U'], ['ى', 'V'],
-];
+/**
+ * The 17 plate letters: stored form → [shown on the plate, Latin twin] (design tokens component.plateInput.letters).
+ * Heh is stored as the single letter «ه» (database rule) and shown as «هـ».
+ */
+const PLATE_LETTERS: Record<string, [shown: string, latin: string]> = {
+  'ا': ['ا', 'A'], 'ب': ['ب', 'B'], 'ح': ['ح', 'J'], 'د': ['د', 'D'], 'ر': ['ر', 'R'], 'س': ['س', 'S'],
+  'ص': ['ص', 'X'], 'ط': ['ط', 'T'], 'ع': ['ع', 'E'], 'ق': ['ق', 'G'], 'ك': ['ك', 'K'], 'ل': ['ل', 'L'],
+  'م': ['م', 'Z'], 'ن': ['ن', 'N'], 'ه': ['هـ', 'H'], 'و': ['و', 'U'], 'ى': ['ى', 'V'],
+};
 
-// Keyboard variants that mean a plate letter: alef forms, plain heh, and yeh (often typed for alef maqsura).
-const ARABIC_VARIANTS: Record<string, string> = { 'أ': 'ا', 'إ': 'ا', 'آ': 'ا', 'ه': 'هـ', 'ي': 'ى' };
+// Keyboard variants that mean a plate letter: alef forms and yeh (often typed for alef maqsura).
+const ARABIC_VARIANTS: Record<string, string> = { 'أ': 'ا', 'إ': 'ا', 'آ': 'ا', 'ي': 'ى' };
+
+const LATIN_TO_STORED: Record<string, string> = Object.fromEntries(
+  Object.entries(PLATE_LETTERS).map(([stored, [, latin]]) => [latin, stored]),
+);
 
 export const MAX_PLATE_LETTERS = 3;
 export const MAX_PLATE_DIGITS = 4;
 
-export interface PlateParts {
-  /** Latin plate letters, e.g. ["B", "J", "D"]. */
-  letters: string[];
-  /** Western digits, e.g. "4821". */
+/** A plate as stored (D-48): `letters` Arabic without spaces («بحد»), `digits` Western («4821»). Partial while typing. */
+export interface PlateValue {
+  letters: string;
   digits: string;
 }
 
-/** Latin twin of a typed Arabic or Latin character, or null when it is not a plate letter. */
+export const EMPTY_PLATE: PlateValue = { letters: '', digits: '' };
+
+/** Stored Arabic letter for a typed Arabic or Latin character, or null when plates do not use it. */
 export function toPlateLetter(typed: string): string | null {
-  const upper = typed.toUpperCase();
-  if (PLATE_LETTERS.some(([, latin]) => latin === upper)) return upper;
+  const latin = LATIN_TO_STORED[typed.toUpperCase()];
+  if (latin) return latin;
   const arabic = ARABIC_VARIANTS[typed] ?? typed;
-  return PLATE_LETTERS.find(([letter]) => letter === arabic)?.[1] ?? null;
+  return PLATE_LETTERS[arabic] ? arabic : null;
 }
 
-/** Arabic letter shown on the plate for a Latin letter: "B" → "ب". */
-export function arabicPlateLetter(latin: string): string {
-  return PLATE_LETTERS.find(([, letter]) => letter === latin)?.[0] ?? latin;
+/** How a stored letter looks on the plate: «ه» → «هـ», others unchanged. */
+export function shownPlateLetter(stored: string): string {
+  return PLATE_LETTERS[stored]?.[0] ?? stored;
 }
 
-/** True for any Arabic or Latin letter (plate letter or not), used to spot letters the plate does not allow. */
+/** Latin twin of a stored letter: «ب» → «B». */
+export function latinPlateLetter(stored: string): string {
+  return PLATE_LETTERS[stored]?.[1] ?? stored;
+}
+
+/** True for any letter in any script (plate letter or not), used to spot letters plates do not use. */
 export function isLetter(character: string): boolean {
   return /\p{L}/u.test(character);
 }
 
-/** "BJD 4821" → { letters: ["B","J","D"], digits: "4821" }. Partial values ("BJ") are fine. */
-export function parsePlate(value: string): PlateParts {
-  const [letterPart = '', digitPart = ''] = value.trim().split(/\s+/);
-  return { letters: [...letterPart].slice(0, MAX_PLATE_LETTERS), digits: digitPart.slice(0, MAX_PLATE_DIGITS) };
+/** Characters a user types that carry no meaning in a plate: spaces and the tatweel of «هـ». */
+export const isIgnorable = (character: string) => !character.trim() || character === 'ـ';
+
+/** Plate in one line for screen readers and logs: «ب ح د 4821». */
+export function describePlate({ letters, digits }: PlateValue): string {
+  return `${[...letters].map(shownPlateLetter).join(' ')} ${digits}`.trim();
 }
 
-/** { letters, digits } → "BJD 4821" (trimmed when digits are empty). */
-export function formatPlate({ letters, digits }: PlateParts): string {
-  return `${letters.join('')} ${digits}`.trim();
-}
-
-export interface PastedPlate extends PlateParts {
+export interface PastedPlate {
+  /** Stored letters found in the text, or null when it has none. */
+  letters: string | null;
+  /** Western digits found in the text, or null when it has none. */
+  digits: string | null;
   /** The first letter that plates do not use, if any. */
   badLetter: string | null;
 }
 
-/** Reads a pasted plate in any order or language: «BJD 4821», «ب ح د 4821», «4821 BJD». */
+/** Reads a pasted plate in any order or language: «BJD 4821», «ب ح د 4821», «4821 BJD», «bjd٤٨٢١». */
 export function readPastedPlate(text: string): PastedPlate {
-  const characters = [...toWesternDigits(text)].filter((character) => character.trim() && character !== 'ـ');
-  const letters: string[] = [];
+  let letters = '';
   let digits = '';
   let badLetter: string | null = null;
-  for (const character of characters) {
+  for (const character of toWesternDigits(text)) {
+    if (isIgnorable(character)) continue;
     if (/\d/.test(character)) {
       digits += character;
     } else if (isLetter(character)) {
-      const latin = toPlateLetter(character);
-      if (latin) letters.push(latin);
+      const stored = toPlateLetter(character);
+      if (stored) letters += stored;
       else badLetter ??= character;
     }
   }
-  return { letters: letters.slice(0, MAX_PLATE_LETTERS), digits: digits.slice(0, MAX_PLATE_DIGITS), badLetter };
+  return {
+    letters: letters ? [...letters].slice(0, MAX_PLATE_LETTERS).join('') : null,
+    digits: digits ? digits.slice(0, MAX_PLATE_DIGITS) : null,
+    badLetter,
+  };
 }
