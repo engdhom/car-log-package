@@ -12,8 +12,14 @@ const PLATE_LETTERS: Record<string, [shown: string, latin: string]> = {
   'م': ['م', 'Z'], 'ن': ['ن', 'N'], 'ه': ['هـ', 'H'], 'و': ['و', 'U'], 'ى': ['ى', 'V'],
 };
 
-// Keyboard variants that mean a plate letter: alef forms and yeh (often typed for alef maqsura).
-const ARABIC_VARIANTS: Record<string, string> = { 'أ': 'ا', 'إ': 'ا', 'آ': 'ا', 'ي': 'ى' };
+// Keyboard variants that mean a plate letter (FR-8 rule 2, D-77): alef forms; yeh and Persian yeh for alef
+// maqsura; Persian keheh for kaf; Urdu heh doachashmee and heh goal for heh.
+const ARABIC_VARIANTS: Record<string, string> = {
+  'أ': 'ا', 'إ': 'ا', 'آ': 'ا',
+  'ي': 'ى', '\u06CC': 'ى',
+  '\u06A9': 'ك',
+  '\u06BE': 'ه', '\u06C1': 'ه',
+};
 
 const LATIN_TO_STORED: Record<string, string> = Object.fromEntries(
   Object.entries(PLATE_LETTERS).map(([stored, [, latin]]) => [latin, stored]),

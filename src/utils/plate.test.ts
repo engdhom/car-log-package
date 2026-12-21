@@ -17,6 +17,18 @@ describe('toPlateLetter (FR-8 Plate Rules)', () => {
     expect(toPlateLetter('ه')).toBe('ه');
   });
 
+  it('unifies the D-77 variants (FR-8 rule 2)', () => {
+    expect(toPlateLetter('\u06CC')).toBe('ى'); // ی Persian yeh
+    expect(toPlateLetter('\u06A9')).toBe('ك'); // ک keheh
+    expect(toPlateLetter('\u06BE')).toBe('ه'); // ھ heh doachashmee
+    expect(toPlateLetter('\u06C1')).toBe('ه'); // ہ heh goal
+  });
+
+  it('reads D-77 variants in a pasted plate', () => {
+    expect(readPastedPlate('\u06A9\u06CC\u06BE 12').letters).toBe('كىه');
+    expect(readPastedPlate('\u06C1 7').letters).toBe('ه');
+  });
+
   it('refuses letters plates do not use', () => {
     expect(toPlateLetter('ث')).toBeNull();
     expect(toPlateLetter('C')).toBeNull();
