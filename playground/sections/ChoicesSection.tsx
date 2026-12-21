@@ -39,6 +39,7 @@ export function ChoicesSection() {
   const [many, setMany] = useState<string[]>(['w1', 'w2', 'w3']);
   const [country, setCountry] = useState<string | null>('sa');
   const [countryCode, setCountryCode] = useState<string | null>('sa');
+  const [engine, setEngine] = useState<string | null>(null);
   const [gender, setGender] = useState<string | null>(null);
   const [consent, setConsent] = useState(false);
   const [submitted, setSubmitted] = useState(false);
@@ -71,6 +72,9 @@ export function ChoicesSection() {
           </div>
         </div>
         <Value>{JSON.stringify(countryCode)}</Value>
+      </Example>
+      <Example name="OptionCards: نوع المحرك، أربع بطاقات تلتف صفين على الجوال (BUG-VEH-01)">
+        <OptionCards label="نوع المحرك (اختياري)" options={[{ value: 'Petrol', label: 'بنزين' }, { value: 'Diesel', label: 'ديزل' }, { value: 'Hybrid', label: 'هايبرد' }, { value: 'Electric', label: 'كهربائي' }]} value={engine} onChange={setEngine} />
       </Example>
       <Example name="OptionCards: الجنس">
         <OptionCards label="الجنس" options={[{ value: 'male', label: 'ذكر' }, { value: 'female', label: 'أنثى' }]} value={gender} onChange={setGender}

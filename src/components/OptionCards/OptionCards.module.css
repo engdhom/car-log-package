@@ -30,15 +30,18 @@
   cursor: pointer;
 }
 
+/* Tiles share a row and wrap when there is no room (BUG-VEH-01): each column is at least 120 wide,
+   so four engine tiles sit in one row on desktop and in two rows of two on a phone. */
 .tiles {
-  display: flex;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(var(--option-tile-min-width, 120px), 100%), 1fr));
   gap: 10px;
 }
 
 /* Tile: 44 high, 1.5 px border, radius md; selected = primary border on surfaceSubtle. */
 .tile {
-  flex: 1;
   display: flex;
+  min-inline-size: 0;
   align-items: center;
   gap: 10px;
   block-size: var(--option-tile-height);
