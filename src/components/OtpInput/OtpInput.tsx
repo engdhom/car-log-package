@@ -20,17 +20,18 @@ export interface OtpInputProps {
   error?: ReactNode;
   disabled?: boolean;
   /**
-   * Called when the user asks for a new code. May return a promise: the link shows the spinner until it settles.
+   * Called when the user asks for a new code. Leave it out where there is nothing to resend (e.g. the FR-14 transfer
+   * code the seller hands over): no resend line is drawn. May return a promise: the link shows the spinner until it settles.
    * When it resolves, the countdown restarts from `resendAvailableInSeconds`. When it rejects, the component
    * catches the error and does not restart the countdown: the app shows the server's message and may pass a
    * new `resendAvailableInSeconds` (e.g. from a 429 answer).
    */
-  onResend: () => Promise<void> | void;
+  onResend?: () => Promise<void> | void;
   /**
    * Seconds until a new code may be sent, as the server says (e.g. 120). The countdown restarts whenever this
    * value changes, and after each successful resend with the latest value (even when the server returns the same number).
    */
-  resendAvailableInSeconds: number;
+  resendAvailableInSeconds?: number;
   /** Resend not allowed now, e.g. the hourly limit; the app explains why in a banner. */
   resendDisabled?: boolean;
   autoFocus?: boolean;
@@ -57,7 +58,7 @@ export function OtpInput({
   error,
   disabled = false,
   onResend,
-  resendAvailableInSeconds,
+  resendAvailableInSeconds = 0,
   resendDisabled = false,
   autoFocus = false,
 }: OtpInputProps) {
@@ -123,7 +124,7 @@ export function OtpInput({
     setResending(true);
     let sent = false;
     try {
-      await onResend();
+      await onResend?.();
       sent = true;
     } catch {
       // The app reports the failure; the countdown waits for the server's value instead of restarting.
@@ -169,25 +170,27 @@ export function OtpInput({
           <span>{error}</span>
         </p>
       )}
-      <p className={styles.resendLine}>
-        <span>لم يصلك الرمز؟</span>{' '}
-        {secondsLeft > 0 && !resending && !resendDisabled ? (
-          <span className={styles.countdown} aria-live="off">
-            أعد الإرسال بعد <bdi>{formatCountdown(secondsLeft)}</bdi>
-          </span>
-        ) : (
-        <button
-          type="button"
-          className={styles.resend}
-          onClick={handleResend}
-          disabled={disabled || resendDisabled || resending}
-          aria-busy={resending || undefined}
-        >
-          {resending && <Spinner size="sm" />}
-          أعد الإرسال
-        </button>
-        )}
-      </p>
+      {onResend && (
+        <p className={styles.resendLine}>
+          <span>لم يصلك الرمز؟</span>{' '}
+          {secondsLeft > 0 && !resending && !resendDisabled ? (
+            <span className={styles.countdown} aria-live="off">
+              أعد الإرسال بعد <bdi>{formatCountdown(secondsLeft)}</bdi>
+            </span>
+          ) : (
+            <button
+              type="button"
+              className={styles.resend}
+              onClick={handleResend}
+              disabled={disabled || resendDisabled || resending}
+              aria-busy={resending || undefined}
+            >
+              {resending && <Spinner size="sm" />}
+              أعد الإرسال
+            </button>
+          )}
+        </p>
+      )}
     </div>
   );
 }

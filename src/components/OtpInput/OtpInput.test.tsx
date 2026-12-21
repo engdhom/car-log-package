@@ -175,4 +175,17 @@ describe('OtpInput', () => {
     expect(screen.queryByText(/أعد الإرسال بعد/)).not.toBeInTheDocument();
     expect(resendButton()).toBeDisabled();
   });
+
+  it('draws no resend line when onResend is left out (FR-14 transfer code)', async () => {
+    function TransferCode() {
+      const [code, setCode] = useState('');
+      return <OtpInput label="رمز النقل" value={code} onChange={setCode} autoFocus error={code === '00000000' ? 'الرمز غير صحيح' : undefined} />;
+    }
+    render(<TransferCode />);
+    expect(screen.queryByText(/لم يصلك الرمز/)).not.toBeInTheDocument();
+    expect(screen.queryByRole('button')).not.toBeInTheDocument();
+    expect(screen.getByLabelText('رمز النقل: الخانة 1 من 8')).toHaveFocus();
+    await userEvent.paste('٠٠٠٠ ٠٠٠٠');
+    expect(screen.getByRole('alert')).toHaveTextContent('الرمز غير صحيح');
+  });
 });
