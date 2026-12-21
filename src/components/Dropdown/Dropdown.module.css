@@ -192,6 +192,15 @@
   min-inline-size: 0;
 }
 
+/* Codes and numbers line up in one column on the end side. */
+.endText {
+  flex-shrink: 0;
+  color: var(--color-text-secondary);
+  font-variant-numeric: tabular-nums;
+}
+
+.tabular { font-variant-numeric: tabular-nums; }
+
 .detail {
   font-size: var(--font-size-caption);
   line-height: var(--line-height-caption);

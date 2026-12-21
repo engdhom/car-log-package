@@ -1,6 +1,6 @@
 import {
   useEffect, useId, useLayoutEffect, useMemo, useRef, useState,
-  type KeyboardEvent, type ReactNode,
+  type CSSProperties, type KeyboardEvent, type ReactNode,
 } from 'react';
 import { Check, ChevronDown, Plus, Search, X } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
@@ -20,9 +20,24 @@ export interface DropdownOption {
   icon?: LucideIcon;
   /** Group label («ورش زرتها»). Groups show in the order they first appear. */
   group?: string;
-  /** Draws a divider line above this option (e.g. after «السعودية» at the top of the country list). */
+  /**
+   * Draws a divider line above this option: pinned options (e.g. «السعودية») come first in `options`, and the first
+   * option after them gets `dividerBefore`.
+   */
   dividerBefore?: boolean;
+  /** Shorter text for the closed trigger, e.g. «+966» while the menu shows the country name. */
+  triggerLabel?: string;
+  /** Text on the end side of the option, left to right with tabular digits, e.g. the code «+966». */
+  endText?: string;
+  /** Extra strings the search matches, e.g. ['966', '+966']. */
+  searchKeys?: string[];
 }
+
+/** Left to right for codes and Latin text, right to left for Arabic, so «+966» never shows as «966+». */
+const textDirection = (text: string) => (/\p{Script=Arabic}/u.test(text) ? 'rtl' : 'ltr');
+
+const matchesSearch = (option: DropdownOption, query: string) =>
+  [option.label, ...(option.searchKeys ?? [])].some((text) => findMatch(text, query) >= 0);
 
 interface DropdownBaseProps {
   label: string;
@@ -37,6 +52,8 @@ interface DropdownBaseProps {
   loading?: boolean;
   /** One centred line when nothing matches. */
   emptyText: string;
+  /** Minimum menu width in px when the menu should be wider than the trigger (e.g. 280 for the country code). */
+  menuMinWidth?: number;
   /** Called with the search text, e.g. to load options from the server. Local filtering still applies. */
   onSearchChange?: (text: string) => void;
   /** Adds a footer to create a new item from the menu (only where the list belongs to the user). */
@@ -70,7 +87,7 @@ const TYPEAHEAD_RESET_MS = 600;
 
 /** CarLog dropdown: single or multi select, search from 8 options, groups, create from the menu. Replaces the native select. */
 export function Dropdown(props: DropdownProps) {
-  const { label, hideLabel, options, placeholder, help, error, disabled = false, loading = false, emptyText, onSearchChange, create } = props;
+  const { label, hideLabel, menuMinWidth, options, placeholder, help, error, disabled = false, loading = false, emptyText, onSearchChange, create } = props;
   const baseId = useId();
   const triggerId = `${baseId}-trigger`;
   const listId = `${baseId}-list`;
@@ -91,7 +108,7 @@ export function Dropdown(props: DropdownProps) {
   const hasSearch = options.length >= 8;
 
   const visibleOptions = useMemo(
-    () => (hasSearch && query ? options.filter((option) => findMatch(option.label, query) >= 0) : options),
+    () => (hasSearch && query ? options.filter((option) => matchesSearch(option, query)) : options),
     [options, query, hasSearch],
   );
   const showCreate = Boolean(create) && !loading;
@@ -227,16 +244,24 @@ export function Dropdown(props: DropdownProps) {
     : undefined;
   const describedBy = error ?? help ? helpId(triggerId) : undefined;
   const createText = query.trim();
+  // A short trigger label («+966») alone is not enough for screen readers: name the choice in full.
+  const singleChoice = !props.multiple ? selectedOptions[0] : undefined;
+  const triggerAriaLabel = singleChoice?.triggerLabel ? `${label}: ${singleChoice.label} ${singleChoice.triggerLabel}` : undefined;
 
   return (
     <Field controlId={triggerId} label={label} hideLabel={hideLabel} help={help} error={error} labelAsText>
-      <div ref={rootRef} className={styles.root}>
+      <div
+        ref={rootRef}
+        className={styles.root}
+        style={menuMinWidth ? ({ '--dropdown-min-width': `${menuMinWidth}px` } as CSSProperties) : undefined}
+      >
         <div
           ref={triggerRef}
           id={triggerId}
           role="combobox"
           tabIndex={disabled ? -1 : 0}
-          aria-labelledby={`${triggerId}-label`}
+          aria-labelledby={triggerAriaLabel ? undefined : `${triggerId}-label`}
+          aria-label={triggerAriaLabel}
           aria-describedby={describedBy}
           aria-expanded={open}
           aria-controls={listId}
@@ -253,7 +278,11 @@ export function Dropdown(props: DropdownProps) {
         >
           <div className={styles.value}>
             {selectedOptions.length === 0 && <span className={styles.placeholder}>{placeholder}</span>}
-            {!props.multiple && selectedOptions[0] && <span className={styles.single}>{selectedOptions[0].label}</span>}
+            {singleChoice && (
+              singleChoice.triggerLabel
+                ? <bdi className={classNames(styles.single, styles.tabular)} dir={textDirection(singleChoice.triggerLabel)}>{singleChoice.triggerLabel}</bdi>
+                : <span className={styles.single}>{singleChoice.label}</span>
+            )}
             {props.multiple && selectedOptions.length > 0 && (
               <Chips options={selectedOptions} disabled={disabled} onRemove={removeChoice} />
             )}
@@ -350,6 +379,9 @@ export function Dropdown(props: DropdownProps) {
                             <span className={styles.title}><Highlighted text={option.label} query={hasSearch ? query : ''} /></span>
                             {option.detail && <span className={styles.detail}>{option.detail}</span>}
                           </span>
+                          {option.endText && (
+                            <bdi className={styles.endText} dir={textDirection(option.endText)}>{option.endText}</bdi>
+                          )}
                           {!props.multiple && selected && <Icon icon={Check} size="md" className={styles.check} />}
                         </li>
                       );
