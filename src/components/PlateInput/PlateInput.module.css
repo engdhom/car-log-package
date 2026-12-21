@@ -1,0 +1,136 @@
+.field {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-2);
+}
+
+.label {
+  font-size: var(--font-size-label);
+  line-height: var(--line-height-label);
+  font-weight: var(--font-weight-label);
+  color: var(--color-text-primary);
+}
+
+/* Shaped like a real plate: letters on the start (right) side, digits on the end (left) side. */
+.plate {
+  --plate-frame: var(--color-text-primary);
+  --plate-fill: #ffffff; /* the plate is white in light mode by design (7.11) */
+  --plate-cell: var(--color-background-page);
+  --plate-character: var(--color-text-primary);
+  --plate-twin: var(--color-text-tertiary);
+  display: inline-flex;
+  direction: rtl;
+  overflow: hidden;
+  border: var(--plate-input-border) solid var(--plate-frame);
+  border-radius: var(--plate-input-radius);
+  background-color: var(--plate-fill);
+  transition: border-color var(--duration-fast) var(--easing-standard),
+    box-shadow var(--duration-fast) var(--easing-standard);
+}
+
+[data-theme='dark'] .plate {
+  --plate-frame: var(--plate-dark-frame);
+  --plate-fill: var(--plate-dark-fill);
+  --plate-cell: var(--plate-dark-cell);
+  --plate-character: var(--plate-dark-character);
+  --plate-twin: var(--plate-dark-twin);
+}
+
+.letters,
+.digits {
+  display: flex;
+  gap: var(--plate-input-cell-gap);
+  padding: 6px;
+}
+
+/* Divider: on the letters' end side, where they meet the digits. */
+.letters {
+  border-inline-end: var(--plate-input-border) solid var(--plate-frame);
+}
+
+.plate:focus-within {
+  --plate-frame: var(--color-border-focus);
+  box-shadow: 0 0 0 3px var(--plate-input-focus-glow);
+}
+
+.invalid,
+.invalid:focus-within {
+  --plate-frame: var(--color-status-danger-icon);
+}
+
+.cell {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  inline-size: var(--plate-input-cell-width);
+  block-size: var(--plate-input-cell-height);
+  border-radius: var(--plate-input-cell-radius);
+  background-color: var(--plate-cell);
+}
+
+.cell:focus-within {
+  background-color: var(--plate-fill);
+  box-shadow: inset 0 0 0 2px var(--color-border-focus);
+}
+
+.character {
+  inline-size: 100%;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--plate-character);
+  font-family: inherit;
+  font-size: 21px;
+  line-height: 24px;
+  font-weight: var(--font-weight-extra-bold);
+  text-align: center;
+  caret-color: transparent;
+}
+.character:focus-visible { outline: none; }
+.character::placeholder {
+  color: var(--color-text-disabled);
+  font-weight: var(--font-weight-regular);
+}
+
+.twin {
+  margin-block-start: 3px;
+  font-size: 10px;
+  line-height: 12px;
+  font-weight: var(--font-weight-bold);
+  color: var(--plate-twin);
+}
+
+.bad,
+.bad:focus-within {
+  background-color: var(--color-status-danger-background);
+  box-shadow: inset 0 0 0 2px var(--color-status-danger-icon);
+}
+.bad .character,
+.bad .twin { color: var(--color-status-danger-text); }
+
+.disabled,
+.disabled:focus-within {
+  --plate-frame: var(--color-action-disabled-text);
+  --plate-fill: var(--color-action-disabled-background);
+  --plate-cell: var(--color-action-disabled-background);
+  --plate-character: var(--color-action-disabled-text);
+  --plate-twin: var(--color-action-disabled-text);
+  box-shadow: none;
+}
+.disabled .character { cursor: not-allowed; }
+
+.help,
+.error {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-1);
+  margin: 0;
+  font-size: var(--font-size-caption);
+  line-height: var(--line-height-caption);
+}
+.help { color: var(--color-text-secondary); }
+.error { color: var(--color-status-danger-text); }
+.error svg { margin-block-start: 1px; color: var(--color-status-danger-icon); }

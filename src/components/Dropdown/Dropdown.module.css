@@ -1,0 +1,241 @@
+.root {
+  position: relative;
+}
+
+/* Trigger: the field frame, value in bodyLg, chevron on the end side. */
+.trigger {
+  cursor: pointer;
+  padding-block: var(--space-1);
+  user-select: none;
+}
+.trigger:focus-visible { outline: none; }
+.trigger:focus-visible:not(.open) {
+  border-color: var(--color-border-focus);
+  box-shadow: inset 0 0 0 1px var(--color-border-focus);
+}
+
+.value {
+  flex: 1;
+  min-inline-size: 0;
+  font-size: var(--font-size-body-lg);
+  line-height: var(--line-height-body-lg);
+}
+
+.placeholder { color: var(--color-text-tertiary); }
+
+.single {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.chevron {
+  color: var(--color-text-secondary);
+  transition: transform var(--duration-base) var(--easing-standard);
+}
+.chevronOpen { transform: rotate(180deg); }
+
+/* Chips: 26 high, at most 2 lines (26 + 4 + 26). */
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+  max-block-size: calc(var(--dropdown-chip-height) * 2 + var(--space-1));
+  overflow: hidden;
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  block-size: var(--dropdown-chip-height);
+  padding-inline: var(--space-3) var(--space-2);
+  border-radius: var(--radius-full);
+  background-color: var(--color-background-surface-subtle);
+  font-size: var(--font-size-caption);
+  font-weight: var(--font-weight-bold);
+  line-height: var(--dropdown-chip-height);
+  white-space: nowrap;
+}
+
+.chipRemove {
+  display: inline-flex;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--color-text-secondary);
+  cursor: pointer;
+}
+.chipRemove svg { inline-size: 14px; block-size: 14px; }
+.chipRemove:hover { color: var(--color-text-primary); }
+
+/* Menu: below the trigger, or above when there is no room. */
+.menu {
+  position: absolute;
+  inset-inline-start: 0;
+  inset-block-start: calc(100% + var(--space-1));
+  z-index: var(--z-dropdown);
+  inline-size: max(100%, var(--dropdown-min-width));
+  display: flex;
+  flex-direction: column;
+  max-block-size: var(--select-menu-max-height);
+  padding: var(--select-menu-padding);
+  border: 1px solid var(--color-border-default);
+  border-radius: var(--select-menu-radius);
+  background-color: var(--color-background-surface);
+  box-shadow: var(--select-menu-shadow);
+  animation: menuEnter var(--duration-base) var(--easing-enter);
+}
+.above {
+  inset-block-start: auto;
+  inset-block-end: calc(100% + var(--space-1));
+}
+
+@keyframes menuEnter {
+  from { opacity: 0; transform: translateY(-4px); }
+}
+
+.search {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  flex-shrink: 0;
+  block-size: var(--dropdown-search-height);
+  margin-block-end: var(--space-1);
+  padding-inline: var(--space-3);
+  border-radius: var(--radius-sm);
+  background-color: var(--color-background-page);
+  color: var(--color-text-tertiary);
+}
+
+.searchInput {
+  flex: 1;
+  min-inline-size: 0;
+  border: 0;
+  background: transparent;
+  color: var(--color-text-primary);
+  font-family: inherit;
+  font-size: var(--font-size-body);
+}
+.searchInput:focus-visible { outline: none; }
+
+.list,
+.groupList {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.list {
+  overflow-y: auto;
+  min-block-size: 0;
+}
+
+.groupLabel {
+  padding: var(--space-2) var(--space-3) var(--space-1);
+  font-size: var(--font-size-overline);
+  line-height: var(--line-height-overline);
+  font-weight: var(--font-weight-overline);
+  color: var(--color-text-tertiary);
+}
+
+.option {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-block-size: var(--select-menu-option-height);
+  padding: var(--space-1) var(--space-3);
+  border-radius: var(--select-menu-option-radius);
+  font-size: var(--font-size-body);
+  line-height: var(--line-height-body);
+  color: var(--color-text-primary);
+  cursor: pointer;
+}
+.highlighted { background-color: var(--select-menu-option-hover); }
+.selected { background-color: var(--select-menu-option-selected); }
+.selected .title { font-weight: var(--font-weight-bold); }
+
+.texts {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-inline-size: 0;
+}
+
+.detail {
+  font-size: var(--font-size-caption);
+  line-height: var(--line-height-caption);
+  color: var(--color-text-tertiary);
+}
+
+.lead {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  inline-size: var(--dropdown-option-lead-size);
+  block-size: var(--dropdown-option-lead-size);
+  border-radius: var(--radius-full);
+  background-color: var(--color-background-surface-subtle);
+  color: var(--color-text-secondary);
+}
+.lead svg { inline-size: 15px; block-size: 15px; }
+
+.check { color: var(--color-text-primary); }
+
+/* Multi select: a checkbox look, same as Checkbox. */
+.checkbox {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  inline-size: 20px;
+  block-size: 20px;
+  border: 1.5px solid var(--color-border-strong);
+  border-radius: var(--radius-xs);
+  color: var(--color-action-primary-text);
+}
+.checkboxOn {
+  background-color: var(--color-action-primary-background);
+  border-color: var(--color-action-primary-background);
+}
+
+/* Matching search text: bold navy with a 2 px amber underline. */
+.match {
+  background: none;
+  color: var(--color-text-primary);
+  font-weight: var(--font-weight-bold);
+  text-decoration: underline;
+  text-decoration-color: var(--dropdown-match-underline-color);
+  text-decoration-thickness: var(--dropdown-match-underline-thickness);
+  text-underline-offset: var(--dropdown-match-underline-offset);
+}
+
+/* Loading and empty: one centred line. */
+.state {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  padding: var(--space-4) var(--space-3);
+  font-size: var(--font-size-body);
+  color: var(--color-text-secondary);
+  text-align: center;
+}
+
+/* Create footer: plus icon and a top border. */
+.create {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  flex-shrink: 0;
+  min-block-size: var(--select-menu-option-height);
+  margin-block-start: var(--space-1);
+  padding-inline: var(--space-3);
+  border-block-start: 1px solid var(--color-border-default);
+  border-radius: 0 0 var(--select-menu-option-radius) var(--select-menu-option-radius);
+  color: var(--color-text-link);
+  font-size: var(--font-size-label);
+  font-weight: var(--font-weight-label);
+  cursor: pointer;
+}

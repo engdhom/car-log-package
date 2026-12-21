@@ -1,0 +1,38 @@
+.root { position: relative; }
+
+.trigger {
+  inline-size: 100%;
+  font-family: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+.trigger:focus-visible {
+  outline: none;
+  border-color: var(--color-border-focus);
+  box-shadow: inset 0 0 0 1px var(--color-border-focus);
+}
+
+.value {
+  flex: 1;
+  font-size: var(--font-size-body-lg);
+  line-height: var(--line-height-body-lg);
+}
+.placeholder { color: var(--color-text-tertiary); }
+
+.icon { color: var(--color-text-secondary); }
+
+.popover {
+  position: absolute;
+  inset-inline-start: 0;
+  inset-block-start: calc(100% + var(--space-1));
+  z-index: var(--z-dropdown);
+  animation: popoverEnter var(--duration-base) var(--easing-enter);
+}
+.above {
+  inset-block-start: auto;
+  inset-block-end: calc(100% + var(--space-1));
+}
+
+@keyframes popoverEnter {
+  from { opacity: 0; transform: translateY(-4px); }
+}

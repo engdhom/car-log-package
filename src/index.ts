@@ -12,5 +12,10 @@ export * from './components/OtpInput';
 export * from './components/Checkbox';
 export * from './components/Radio';
 export * from './components/Switch';
+export * from './components/Dropdown';
+export * from './components/DateField';
+export * from './components/PlateInput';
+export * from './components/PlateTag';
+export * from './components/RouteLoader';
 
 export { formatNumber } from './utils/locale';
