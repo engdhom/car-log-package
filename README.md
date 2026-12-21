@@ -36,6 +36,15 @@ npm run build && npm link                 # in frontend/package
 npm link @carlog/ui-package               # in the app
 ```
 
+## Playground (try every component)
+
+```bash
+npm install
+npm run playground   # http://localhost:5190
+```
+
+The playground lives in `playground/`; it is dev-only and never part of `dist/`. It shows every component with its states, a light/dark switch and the stored value under each field.
+
 ## Develop
 
 ```bash

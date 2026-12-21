@@ -23,7 +23,8 @@
     "tokens": "node scripts/build-tokens.mjs",
     "dev": "vite build --watch",
     "build": "tsc --noEmit && vite build",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "playground": "vite --config vite.playground.config.ts"
   },
   "peerDependencies": {
     "react": "^19.0.0",
