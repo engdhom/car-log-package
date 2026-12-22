@@ -34,7 +34,7 @@
    so four engine tiles sit in one row on desktop and in two rows of two on a phone. */
 .tiles {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(var(--option-tile-min-width, 120px), 100%), 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(var(--option-tile-min-width), 100%), 1fr));
   gap: 10px;
 }
 
